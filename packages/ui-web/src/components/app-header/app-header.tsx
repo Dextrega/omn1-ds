@@ -2,6 +2,8 @@ import type { IconName } from "@omn1/icons";
 import { forwardRef, type HTMLAttributes, type MouseEventHandler, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { ButtonIcon } from "../button-icon";
+import { Chip, type ChipProps } from "../chips";
+import { Tabs, TabsBase, TabsList } from "../tabs";
 import { Wizard, type WizardProps } from "../wizard";
 
 /** One ButtonIcon slot of the header (Figma: ButtonLeft / ButtonRight01 / ButtonRight02, MD Neutral Ghost). */
@@ -22,8 +24,9 @@ export const appHeaderDefaults = {
 /**
  * Figma: AppHeader (component 2154:5560) — 360 wide, stacked: AppSystemBar · Navigation · Wizard · Tabs · LoaderLine.
  *
- * Figma boolean properties map to props: `systemBar`, `buttonLeft`, `buttonRight01`, `buttonRight02`, `title`,
- * `label`, `chips`, `slot`, `navigation`, `wizard`, `tabs`, `loaderLine`. A slot-like prop accepts `false` to hide it.
+ * Figma boolean properties map to boolean props: `systemBar`, `navigation`, `chips`, `wizard`, `tabs`, `loaderLine`; the
+ * button slots accept `false` to hide them. Content of the optional rows is customised with `chipsProps`, `wizardProps`
+ * and `tabsContent`.
  *
  * Verified: Navigation is a 64 px row (System/x8) on Background/Neutral/Subtle with Spacement/Subtle padding and
  * Spacement/VerySubtle gap; buttons are ButtonIcon MD Neutral Ghost; Title is Body MD / Medium on
@@ -45,14 +48,20 @@ export interface AppHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "title
   title?: ReactNode;
   /** Figma: Label (boolean + text). */
   label?: ReactNode;
-  /** Figma: ChipSelect — pass a `<Chips />`. */
-  chips?: ReactNode;
+  /** Figma: ChipSelect (boolean). Customise it with `chipsProps`. Default false. */
+  chips?: boolean;
+  /** Props of the Chip shown when `chips` is on (default: SM Filled, text "Label"). */
+  chipsProps?: Omit<ChipProps, "children"> & { children?: ReactNode };
   /** Figma: Slot. */
   slot?: ReactNode;
-  /** Figma: Wizard — Wizard props (amount / current / label). */
-  wizard?: WizardProps | false;
-  /** Figma: Tabs — pass a `<Tabs>`. */
-  tabs?: ReactNode;
+  /** Figma: Wizard (boolean). Customise it with `wizardProps`. Default false. */
+  wizard?: boolean;
+  /** Wizard props (amount / current / label) used when `wizard` is on. */
+  wizardProps?: WizardProps;
+  /** Figma: Tabs (boolean). Default false. */
+  tabs?: boolean;
+  /** Replaces the default three placeholder tabs when `tabs` is on — pass `<TabsBase>` items. */
+  tabsContent?: ReactNode;
   /** Figma: Loaderline. */
   loaderLine?: boolean;
 }
@@ -80,17 +89,20 @@ export const AppHeader = forwardRef<HTMLElement, AppHeaderProps>(function AppHea
     buttonRight02 = false,
     title,
     label,
-    chips,
+    chips = false,
+    chipsProps,
     slot,
     wizard = false,
-    tabs,
+    wizardProps,
+    tabs = false,
+    tabsContent,
     loaderLine = false,
     className,
     ...rest
   },
   ref,
 ) {
-  const hasContent = title != null || label != null || chips != null || slot != null;
+  const hasContent = title != null || label != null || chips || slot != null;
   return (
     <header ref={ref} className={cn("flex w-full flex-col font-sans", className)} {...rest}>
       {systemBar && (
@@ -115,7 +127,11 @@ export const AppHeader = forwardRef<HTMLElement, AppHeaderProps>(function AppHea
                     {label}
                   </p>
                 )}
-                {chips}
+                {chips && (
+                  <Chip size="sm" {...chipsProps}>
+                    {chipsProps?.children ?? "Label"}
+                  </Chip>
+                )}
                 {slot}
               </>
             )}
@@ -133,15 +149,25 @@ export const AppHeader = forwardRef<HTMLElement, AppHeaderProps>(function AppHea
           data-slot="wizard"
           className="flex items-center gap-very-subtle bg-background-neutral-subtle px-subtle pb-subtle pt-very-subtle"
         >
-          <Wizard className="w-full" {...wizard} />
+          <Wizard className="w-full" {...wizardProps} />
         </div>
       )}
-      {tabs != null && tabs !== false && (
+      {tabs && (
         <div
           data-slot="tabs"
           className="flex items-center gap-very-subtle bg-background-neutral-subtle px-subtle"
         >
-          {tabs}
+          <Tabs defaultValue="tab-1" className="w-full">
+            <TabsList aria-label="Sections" appearance="flex">
+              {tabsContent ?? (
+                <>
+                  <TabsBase value="tab-1">Tab 1</TabsBase>
+                  <TabsBase value="tab-2">Tab 2</TabsBase>
+                  <TabsBase value="tab-3">Tab 3</TabsBase>
+                </>
+              )}
+            </TabsList>
+          </Tabs>
         </div>
       )}
       {loaderLine && (

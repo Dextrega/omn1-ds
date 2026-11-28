@@ -24,6 +24,8 @@ export * from "./styles";
 export interface PaginationProps extends Omit<ViewProps, "children"> {
   variant?: PaginationVariant;
   amount?: number;
+  /** Figma: Navigation (boolean) — the previous / next buttons. Default true. */
+  navigation?: boolean;
   page?: number;
   defaultPage?: number;
   onPageChange?: (page: number) => void;
@@ -35,6 +37,7 @@ export interface PaginationProps extends Omit<ViewProps, "children"> {
 export function Pagination({
   variant = "pages",
   amount = 5,
+  navigation = true,
   page,
   defaultPage = 1,
   onPageChange,
@@ -55,15 +58,17 @@ export function Pagination({
 
   return (
     <View accessibilityRole="toolbar" className={cn(paginationRoot, className)} {...rest}>
-      <ButtonIcon
-        icon="chevron-left"
-        accessibilityLabel={previousLabel}
-        size="sm"
-        variant="neutral"
-        appearance="ghost"
-        disabled={current <= 1}
-        onPress={() => go(current - 1)}
-      />
+      {navigation && (
+        <ButtonIcon
+          icon="chevron-left"
+          accessibilityLabel={previousLabel}
+          size="sm"
+          variant="neutral"
+          appearance="ghost"
+          disabled={current <= 1}
+          onPress={() => go(current - 1)}
+        />
+      )}
       {variant === "pages" && (
         <View className={paginationPages}>
           {pages.map((n) => (
@@ -100,15 +105,17 @@ export function Pagination({
           {current} / {total}
         </Text>
       )}
-      <ButtonIcon
-        icon="chevron-right"
-        accessibilityLabel={nextLabel}
-        size="sm"
-        variant="neutral"
-        appearance="ghost"
-        disabled={current >= total}
-        onPress={() => go(current + 1)}
-      />
+      {navigation && (
+        <ButtonIcon
+          icon="chevron-right"
+          accessibilityLabel={nextLabel}
+          size="sm"
+          variant="neutral"
+          appearance="ghost"
+          disabled={current >= total}
+          onPress={() => go(current + 1)}
+        />
+      )}
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { AppHeader, Tabs, TabsBase, TabsList } from "@omn1/ui-web";
+import { AppHeader } from "@omn1/ui-web";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta: Meta<typeof AppHeader> = {
@@ -19,6 +19,9 @@ const meta: Meta<typeof AppHeader> = {
     systemBar: { control: "boolean" },
     navigation: { control: "boolean" },
     loaderLine: { control: "boolean" },
+    wizard: { control: "boolean" },
+    chips: { control: "boolean" },
+    tabs: { control: "boolean" },
   },
   decorators: [
     (Story) => (
@@ -43,17 +46,7 @@ export const Playground: Story = {};
 export const WithLabel: Story = {
   args: { label: "Label", buttonRight02: { icon: "search", label: "Search" } },
 };
-export const WithWizard: Story = { args: { wizard: { amount: 4, current: 2 } } };
-export const WithTabs: Story = {
-  args: {
-    tabs: (
-      <Tabs defaultValue="a">
-        <TabsList aria-label="Sections" appearance="flex">
-          <TabsBase value="a">One</TabsBase>
-          <TabsBase value="b">Two</TabsBase>
-        </TabsList>
-      </Tabs>
-    ),
-  },
-};
+export const WithWizard: Story = { args: { wizard: true, wizardProps: { amount: 4, current: 2 } } };
+export const WithChips: Story = { args: { chips: true, chipsProps: { children: "Filter" } } };
+export const WithTabs: Story = { args: { tabs: true } };
 export const Loading: Story = { args: { loaderLine: true, systemBar: true } };

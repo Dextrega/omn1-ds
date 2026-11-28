@@ -1,0 +1,28 @@
+/**
+ * Figma: Calendar (2480:7884) — padding Spacement/VerySubtle, gap ExtraSubtle, radius VerySubtle, 1px OUTSIDE stroke
+ * Opacity/Inverse/Subtle (an inside border on native). Same tokens as @omn1/ui-web.
+ */
+export const calendarRoot =
+  "w-full gap-extra-subtle rounded-very-subtle border border-very-subtle border-alpha-inverse-subtle p-very-subtle";
+export const calendarNavigation = "flex-row items-center gap-extra-subtle";
+export const calendarLabelsRow = "flex-row";
+export const calendarWeekdayCell = "flex-1 items-center justify-center py-very-subtle";
+export const calendarWeekdayText = "font-sans text-caption font-medium text-alpha-inverse-strong";
+export const calendarRow = "flex-row";
+export const calendarGridGap = "gap-very-subtle";
+export const calendarHelper = "flex-row items-center gap-very-subtle py-very-subtle";
+export const calendarHint =
+  "flex-1 font-sans text-caption font-medium text-surface-on-neutral-medium";
+export const calendarCounter =
+  "font-sans text-caption font-medium text-surface-on-neutral-very-strong";
+/** Selected month / year / carousel day (Figma: Actived → Opacity/Inverse/VerySubtle fill). */
+export const calendarActived = "bg-alpha-inverse-very-subtle";
+
+export const YEARS_PER_PAGE = 12;
+
+/** Splits a flat list into rows of `size` (native has no CSS grid). */
+export const chunk = <T>(items: T[], size: number): T[][] => {
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += size) rows.push(items.slice(i, i + size));
+  return rows;
+};
