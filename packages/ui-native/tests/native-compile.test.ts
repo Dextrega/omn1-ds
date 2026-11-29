@@ -99,6 +99,31 @@ import {
   appHeaderTitle,
   appHeaderWizard,
 } from "../src/components/app-header/styles";
+import {
+  cardFooter,
+  cardHeader,
+  cardRoot,
+  cardSlot,
+  cardTone,
+} from "../src/components/card/styles";
+import {
+  modalFooter,
+  modalHeader,
+  modalOverlay,
+  modalPanel,
+  modalSlot,
+  modalWidth,
+} from "../src/components/modal/styles";
+import {
+  bottomSheetBar,
+  bottomSheetContainer,
+  bottomSheetFooter,
+  bottomSheetHandler,
+  bottomSheetHeader,
+  bottomSheetOverlay,
+  bottomSheetSlot,
+  bottomSheetTertiary,
+} from "../src/components/bottom-sheet/styles";
 import { fieldActiveRing, fieldFrame, type FieldFrameState } from "../src/lib/field-states";
 import {
   SLIDER_HANDLER_PX,
@@ -298,6 +323,34 @@ function allClasses(): string[] {
     add(buttonCtaLoading(v));
   }
   for (const cls of Object.values(spinnerColor)) add(cls);
+  // v1.8.0 — Card, Modal, BottomSheet
+  for (const appearance of ["outlined", "solid"] as const)
+    for (const selected of [true, false]) {
+      for (const state of ["interactive", "readOnly", "disabled"] as const)
+        add(cardRoot(appearance, selected, state));
+      for (const disabled of [true, false]) {
+        const tone = cardTone(appearance, selected, disabled);
+        for (const cls of Object.values(tone)) add(cls);
+      }
+    }
+  add(cardHeader);
+  add(cardSlot);
+  add(cardFooter);
+  for (const cls of Object.values(modalWidth)) add(cls);
+  for (const cls of [modalOverlay, modalPanel, modalHeader, modalSlot, modalFooter]) add(cls);
+  for (const flag of [true, false]) {
+    add(bottomSheetOverlay(flag));
+    add(bottomSheetContainer(flag));
+    add(bottomSheetSlot(flag));
+  }
+  for (const cls of [
+    bottomSheetHandler,
+    bottomSheetBar,
+    bottomSheetHeader,
+    bottomSheetFooter,
+    bottomSheetTertiary,
+  ])
+    add(cls);
   for (const cls of [
     popOverPanel("default"),
     popOverPanel("compact"),

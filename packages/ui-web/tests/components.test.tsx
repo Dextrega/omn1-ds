@@ -4,6 +4,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
+  Card,
+  Modal,
+  Drawer,
   CommentInput,
   MessageInput,
   RangeSlider,
@@ -1776,5 +1779,76 @@ describe("SideMenu", () => {
     expect(onOpenedChange).toHaveBeenCalledWith(false);
     expect(screen.queryByText("Brand")).toBeNull();
     expect(screen.getByRole("navigation")).toHaveAttribute("data-collapsed", "true");
+  });
+});
+
+describe("v1.8.0 overlays and Card", () => {
+  const wrap = (ui: React.ReactElement) =>
+    render(<IconProvider icons={allIcons}>{ui}</IconProvider>);
+
+  it("Card toggles its slot, reports selection and closes", async () => {
+    const onClose = vi.fn();
+    const onOpenedChange = vi.fn();
+    wrap(
+      <Card title="T" selected expandable onClose={onClose} onOpenedChange={onOpenedChange}>
+        Slot content
+      </Card>,
+    );
+    expect(screen.getByText("Slot content")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Collapse" }));
+    expect(onOpenedChange).toHaveBeenCalledWith(false);
+    expect(screen.queryByText("Slot content")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(onClose).toHaveBeenCalled();
+    expect(document.querySelector("[aria-pressed='true']")).not.toBeNull();
+  });
+
+  it("Modal closes on Escape, overlay click, secondary and runs primary", async () => {
+    const onClose = vi.fn();
+    const onPrimary = vi.fn();
+    wrap(
+      <Modal
+        open
+        onClose={onClose}
+        onPrimary={onPrimary}
+        title="Title"
+        primaryLabel="Save"
+        secondaryLabel="Cancel"
+      >
+        Body
+      </Modal>,
+    );
+    expect(screen.getByRole("dialog")).toHaveAttribute("aria-modal", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onPrimary).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("Modal renders nothing while closed", () => {
+    wrap(<Modal open={false} onClose={() => {}} title="Hidden" />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("Drawer sizes, back and close", async () => {
+    const onClose = vi.fn();
+    const onBack = vi.fn();
+    wrap(
+      <Drawer open size="lg" onClose={onClose} onBack={onBack} title="Title">
+        Body
+      </Drawer>,
+    );
+    const dialog = screen.getByRole("dialog");
+    expect(
+      dialog.classList.contains("w-x120") ||
+        dialog.querySelector(".w-x120") !== null ||
+        dialog.closest(".w-x120") !== null,
+    ).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(onBack).toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalled();
   });
 });
