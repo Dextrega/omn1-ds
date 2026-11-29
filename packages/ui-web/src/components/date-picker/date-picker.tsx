@@ -179,7 +179,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(function D
           ))}
         </div>
       )}
-      <div data-slot="body" className="flex flex-col">
+      <div data-slot="body" className="flex min-w-0 flex-1 flex-col">
         {double && inputs && (
           <div data-slot="inputs" className="flex items-center gap-very-subtle p-very-subtle">
             <input

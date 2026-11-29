@@ -1,7 +1,8 @@
 import { forwardRef, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { fieldStates, type FieldState } from "../../lib/field-states";
-import { formatDate, parseDate, type DateFormat } from "../../lib/date";
+import { displayFormat, formatDate, maskDate, parseDate, type DateFormat } from "../../lib/date";
+import { ButtonCTA } from "../button-cta";
 import { ButtonIcon } from "../button-icon";
 import { DatePicker, type DatePickerProps } from "../date-picker";
 import { PopOver } from "../popover";
@@ -14,8 +15,11 @@ import { Spinner } from "../spinner";
  *
  * Verified: field geometry and the fill / stroke / text matrix (shared with TextInput through `fieldStates`), Label,
  * Hint / error colours, Loading Spinner, the trailing button.
- * Provisional: typing is free text parsed with `format` on blur / Enter (invalid text keeps the typed value and sets
- * `aria-invalid`); the popover closes on pick, outside mousedown and Escape (as ComboBox); the picker inside is a Single
+ * v1.7.0: the input is masked as the user types (default `dd/mm/aaaa`, separators inserted); the popover is as wide as
+ * the field (100%, responsive, the Calendar's 312 cap is lifted inside it) and always shows the Footer (Cancel / Apply):
+ * a picked day stays pending until Apply, Cancel / outside mousedown / Escape discard it.
+ * Provisional: typing is parsed with `format` on blur / Enter (invalid text keeps the typed value and sets
+ * `aria-invalid`); the Footer labels (`cancelLabel`, `applyLabel`) are English; the picker inside is a Single
  * DatePicker.
  */
 export interface DateInputProps {
@@ -36,6 +40,10 @@ export interface DateInputProps {
   /** ButtonLink inside the helper. */
   link?: ReactNode;
   calendarLabel?: string;
+  /** Footer › secondary button text. */
+  cancelLabel?: string;
+  /** Footer › primary button text. */
+  applyLabel?: string;
   pickerProps?: Omit<DatePickerProps, "appearance" | "value" | "defaultValue" | "onValueChange">;
   id?: string;
   name?: string;
@@ -59,6 +67,8 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
     onValueChange,
     link,
     calendarLabel = "Open calendar",
+    cancelLabel = "Cancel",
+    applyLabel = "Apply",
     pickerProps,
     id,
     name,
@@ -74,6 +84,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
   const [draft, setDraft] = useState<string | null>(null);
   const [badText, setBadText] = useState(false);
   const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState<Date | null>(null);
   const text = draft ?? (value ? formatDate(value, format) : "");
 
   const set = (d: Date | null) => {
@@ -90,6 +101,17 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
     setBadText(false);
     setDraft(null);
     set(parsed);
+  };
+
+  const openPicker = () => {
+    setPending(value);
+    setOpen(true);
+  };
+  const apply = () => {
+    setDraft(null);
+    setBadText(false);
+    set(pending);
+    setOpen(false);
   };
 
   useEffect(() => {
@@ -161,11 +183,11 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
             disabled={disabled}
             required={required}
             aria-invalid={invalid || undefined}
-            placeholder={placeholder ?? format}
+            placeholder={placeholder ?? displayFormat(format)}
             value={text}
             onChange={(e) => {
               setBadText(false);
-              setDraft(e.target.value);
+              setDraft(maskDate(e.target.value, format));
             }}
             onBlur={commit}
             onKeyDown={(e) => e.key === "Enter" && commit()}
@@ -182,27 +204,42 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
               variant="neutral"
               appearance="ghost"
               disabled={disabled}
-              onClick={() => setOpen((o) => !o)}
+              onClick={() => (open ? setOpen(false) : openPicker())}
             />
           )}
         </div>
         {open && !disabled && (
           <PopOver
             align={align === "top" ? "top-left" : "bottom-left"}
-            className={align === "top" ? "mb-very-subtle w-auto" : "mt-very-subtle w-auto"}
+            className={align === "top" ? "mb-very-subtle w-full" : "mt-very-subtle w-full"}
+            secondaryAction={
+              <ButtonCTA
+                size="sm"
+                variant="primary"
+                appearance="ghost"
+                onClick={() => setOpen(false)}
+              >
+                {cancelLabel}
+              </ButtonCTA>
+            }
+            primaryAction={
+              <ButtonCTA size="sm" variant="primary" appearance="solid" onClick={apply}>
+                {applyLabel}
+              </ButtonCTA>
+            }
           >
             <DatePicker
               quickSelect={false}
               {...pickerProps}
+              className={cn("w-full", pickerProps?.className)}
+              calendarProps={{
+                ...pickerProps?.calendarProps,
+                style: { maxWidth: "none", ...pickerProps?.calendarProps?.style },
+              }}
               appearance="single"
               format={format}
-              value={value}
-              onValueChange={(d) => {
-                setDraft(null);
-                setBadText(false);
-                set(d);
-                setOpen(false);
-              }}
+              value={pending}
+              onValueChange={setPending}
             />
           </PopOver>
         )}
@@ -215,7 +252,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
             dangerHint ? "text-surface-on-danger-medium" : "text-surface-on-neutral-medium",
           )}
         >
-          {badText && !error ? `Use ${format}` : message}
+          {badText && !error ? `Use ${displayFormat(format)}` : message}
         </p>
         {link}
       </div>

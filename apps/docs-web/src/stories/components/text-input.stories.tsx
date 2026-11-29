@@ -8,6 +8,10 @@ const meta: Meta<typeof TextInput> = {
   tags: ["autodocs"],
   args: { label: "Label", placeholder: "Placeholder", hint: "Hint text", appearance: "full" },
   argTypes: {
+    bankFlag: {
+      control: "select",
+      options: ["none", "mastercard", "visa", "american-express", "elo"],
+    },
     appearance: { control: "inline-radio", options: ["full", "compact"] },
     leadingIcon: iconControl,
     trailingIcon: iconControl,
@@ -36,7 +40,7 @@ const meta: Meta<typeof TextInput> = {
     docs: {
       description: {
         component:
-          "Figma: **TextInput** (6:9944), 312 wide, 22 variants (Appearance × State). Fills, strokes and text colours per state are verified against Figma; Active’s 4px OUTSIDE stroke is a ring, so it never changes the layout. Helper is the container of Hint, Counter and ButtonLink. BankFlag is a 40×24 slot (bring your own logo).",
+          "Figma: **TextInput** (6:9944), 312 wide, 22 variants (Appearance × State). Fills, strokes and text colours per state are verified against Figma; Active’s 4px OUTSIDE stroke is a ring, so it never changes the layout. Helper is the container of Hint, Counter and ButtonLink. BankFlag is a 40×24 select (`none` by default, not rendered). Prefix and Suffix are strings.",
       },
     },
   },
@@ -65,6 +69,6 @@ export const WithBankFlag: Story = {
   args: {
     label: "Card number",
     defaultValue: "4242 4242 4242 4242",
-    bankFlag: <span className="text-caption font-medium">VISA</span>,
+    bankFlag: "visa",
   },
 };

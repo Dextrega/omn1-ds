@@ -132,7 +132,7 @@ function renderEverything() {
       <TextInput
         label="Full"
         hint="Helper"
-        bankFlag={<span>VISA</span>}
+        bankFlag="visa"
         counter
         maxLength={20}
         prefix="R$"
@@ -225,7 +225,7 @@ function renderEverything() {
       <ButtonIcon loading variant="inverse" icon="plus" aria-label="Loading" />
       <PasswordInput label="Password" requirements defaultValue="Abcdef1!" required hint="Hint" />
       <PasswordInput label="Password" requirements disabled />
-      <PasswordInput label="Password" loading bankFlag={<span>V</span>} />
+      <PasswordInput label="Password" loading bankFlag="elo" />
       {(["bottom-left", "bottom-right", "top-left", "top-right"] as const).map((align) => (
         <div key={align}>
           <ChipsSelect label="Select" size="sm" align={align} defaultOpen>

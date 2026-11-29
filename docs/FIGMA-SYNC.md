@@ -201,6 +201,14 @@ See [FINDINGS.md](./FINDINGS.md) — code reproduces Figma until design decides 
 - **DragDrop** `Input` frame: 1px INSIDE stroke, `dashPattern [4, 4]`, radius 8. Code uses `border-dashed` (web) / `borderStyle: dashed` (native), whose dash length is not configurable (provisional).
 - **DatePicker** `QuickSelect` boolean defaults to `true` in Figma; code now matches. Calendar has no QuickSelect property in Figma (Helper, Hint, Counter, Labels, Navigation, Variant only), so no prop was added there.
 
+### v1.7.0 (2026-11-29)
+
+- **DateInput**: mask `dd/mm/aaaa`, popover width = field width, Footer (Cancel / Apply) always on while open. Applied from the request; not re-read in Figma.
+- **DragDrop** Title-1 / Title-2 → `Opacity/Inverse/Strong` (from the request, not re-read).
+- **CommentInput** Handler is draggable (vertical resize). **SearchInput** `leadingIcon` prop removed (fixed `search`).
+- **TextInput** `bankFlag` is a select (`none` default, not rendered); `prefix` / `suffix` are strings. Breaking items are listed in the CHANGELOG.
+- **Provisional:** see the v1.7.0 CHANGELOG entry (English footer labels, no keyboard resize, native Handler drawn with lines).
+
 ### API notes
 
 The prop `variation` is now `variant`, following Figma's _Variant_. `TextInput.helper` is the boolean for the Figma _Helper_

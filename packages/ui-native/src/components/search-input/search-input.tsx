@@ -18,7 +18,6 @@ export * from "./styles";
  * trailing icon, a Spinner while `loading` and a clear ButtonIcon while there is text. Provisional: `disabled`.
  */
 export interface SearchInputProps extends Omit<TextInputProps, "className" | "editable"> {
-  leadingIcon?: IconName | false;
   trailingIcon?: IconName;
   loading?: boolean;
   disabled?: boolean;
@@ -28,7 +27,6 @@ export interface SearchInputProps extends Omit<TextInputProps, "className" | "ed
 }
 
 export function SearchInput({
-  leadingIcon = "search",
   trailingIcon,
   loading = false,
   disabled = false,
@@ -64,7 +62,7 @@ export function SearchInput({
   return (
     <View className={cn(searchInputField(state), has ? "pr-very-subtle" : "pr-subtle", className)}>
       {state === "active" && <View className={searchInputActiveRing} />}
-      {leadingIcon && <Icon name={leadingIcon} size={16} className={tone} />}
+      <Icon name="search" size={16} className={tone} />
       <RNTextInput
         editable={!disabled}
         value={current}

@@ -1576,6 +1576,66 @@ describe("v1.6.0 inputs", () => {
   });
 });
 
+describe("v1.7.0 fixes", () => {
+  const today = new Date(2026, 0, 15);
+
+  it("DateInput masks the typing as dd/mm/aaaa and shows that placeholder", async () => {
+    render(<DateInput label="Birth" pickerProps={{ today }} />);
+    const input = screen.getByLabelText("Birth");
+    expect(input).toHaveAttribute("placeholder", "dd/mm/aaaa");
+    await userEvent.type(input, "05032026");
+    expect(input).toHaveValue("05/03/2026");
+  });
+
+  it("DateInput popover is full width, always has the Footer and applies only on Apply", async () => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Birth" onValueChange={onValueChange} pickerProps={{ today }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Open calendar" }));
+    expect(document.querySelector("[data-slot='popover']")?.className).toContain("w-full");
+    await userEvent.click(screen.getByRole("button", { name: /January 20, 2026/ }));
+    expect(onValueChange).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 0, 20));
+    await userEvent.click(screen.getByRole("button", { name: "Open calendar" }));
+    await userEvent.click(screen.getByRole("button", { name: /January 21, 2026/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(document.querySelector("[data-slot='popover']")).toBeNull();
+  });
+
+  it("DragDrop titles use Opacity/Inverse/Strong", () => {
+    const { container } = render(<DragDrop />);
+    expect(
+      container.querySelector("span.text-alpha-inverse-strong, div.text-alpha-inverse-strong"),
+    ).not.toBeNull();
+  });
+
+  it("CommentInput Handler drag resizes the textarea", () => {
+    const { container } = render(<CommentInput label="Note" />);
+    const handler = container.querySelector("[data-slot='handler']") as SVGSVGElement;
+    const area = container.querySelector("textarea") as HTMLTextAreaElement;
+    handler.setPointerCapture = vi.fn();
+    handler.releasePointerCapture = vi.fn();
+    fireEvent.pointerDown(handler, { clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(handler, { clientY: 140, pointerId: 1 });
+    expect(area.style.height).toBe("40px");
+    fireEvent.pointerUp(handler, { pointerId: 1 });
+  });
+
+  it("SearchInput always shows the search icon", () => {
+    const { container } = render(<SearchInput aria-label="Find" />);
+    expect(container.querySelector("svg.lucide-search")).not.toBeNull();
+  });
+
+  it("TextInput bankFlag is a select: none renders nothing, a brand renders its mark", () => {
+    const { container, rerender } = render(<TextInput label="Card" />);
+    expect(container.querySelector("[data-slot='bank-flag']")).toBeNull();
+    rerender(<TextInput label="Card" bankFlag="visa" prefix="R$" suffix="BRL" />);
+    expect(container.querySelector("[data-slot='bank-flag'] svg")).not.toBeNull();
+    expect(screen.getByText("R$")).toBeInTheDocument();
+  });
+});
+
 describe("v1.6.2 fixes", () => {
   it("ButtonLink caps the height at x2 (SM) and x2,5 (MD)", () => {
     render(
@@ -1693,6 +1753,7 @@ describe("v1.6.0 dates", () => {
     await userEvent.tab();
     await userEvent.click(screen.getByRole("button", { name: "Open calendar" }));
     await userEvent.click(screen.getByRole("button", { name: /January 20, 2026/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(onValueChange).toHaveBeenLastCalledWith(new Date(2026, 0, 20));
     expect(screen.queryByRole("button", { name: "Previous" })).toBeNull();
   });

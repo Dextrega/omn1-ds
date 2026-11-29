@@ -27,7 +27,7 @@ export interface PopOverProps {
   /** The trigger the panel is anchored to. */
   anchorRef: RefObject<PopOverAnchorHandle | null>;
   align?: PopOverAlign;
-  /** `default` = Figma PopOver (280); `compact` = 200, used by ChipsSelect and `_ButtonList`. */
+  /** `default` = Figma PopOver (280); `compact` = 200, used by ChipsSelect and `_ButtonList`; `anchor` = the trigger's width. */
   width?: PopOverWidth;
   /** Figma: Header + Text. */
   title?: ReactNode;
@@ -69,11 +69,11 @@ export function PopOver({
   footer,
   children,
 }: PopOverProps) {
-  const panelWidth = POPOVER_WIDTH[width];
   const hasHeader = header || title || onResize;
   const hasFooter = footer || footerHint || secondaryAction || primaryAction;
   const { width: winW, height: winH } = useWindowDimensions();
   const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const panelWidth = width === "anchor" ? (rect?.w ?? POPOVER_WIDTH.default) : POPOVER_WIDTH[width];
   useEffect(() => {
     if (!open) {
       setRect(null);
@@ -99,7 +99,12 @@ export function PopOver({
         <Pressable
           accessibilityRole="menu"
           className={popOverPanel(width)}
-          style={[{ position: "absolute" }, position, popOverShadow]}
+          style={[
+            { position: "absolute" },
+            width === "anchor" && { width: panelWidth },
+            position,
+            popOverShadow,
+          ]}
         >
           {hasHeader ? (
             header ? (

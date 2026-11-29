@@ -107,6 +107,8 @@ export const DragDrop = forwardRef<HTMLDivElement, DragDropProps>(function DragD
     e.target.value = "";
   };
   const text = disabled ? "text-surface-on-neutral-subtle" : "text-surface-on-neutral-very-strong";
+  // Figma (v1.7.0): Title-1 / Title-2 fill is Opacity/Inverse/Strong (Disabled keeps OnNeutral/Subtle).
+  const titleTone = disabled ? "text-surface-on-neutral-subtle" : "text-alpha-inverse-strong";
   return (
     <div
       ref={ref}
@@ -131,7 +133,7 @@ export const DragDrop = forwardRef<HTMLDivElement, DragDropProps>(function DragD
           <div
             className={cn(
               "flex flex-wrap items-center justify-center gap-extra-subtle text-body-sm font-medium",
-              text,
+              titleTone,
             )}
           >
             <span>{title1}</span>

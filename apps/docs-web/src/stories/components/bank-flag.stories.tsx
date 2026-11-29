@@ -10,7 +10,7 @@ const meta: Meta<typeof BankFlag> = {
     docs: {
       description: {
         component:
-          "Figma: **Brand Payment** (278:6988) — card brand marks, 40×24: MasterCard, Visa, American Express, Elo. Brand colours are fixed (they do not follow the theme). Pass it to the `bankFlag` slot of TextInput / PasswordInput.",
+          "Figma: **Brand Payment** (278:6988) — card brand marks, 40×24: MasterCard, Visa, American Express, Elo. Brand colours are fixed (they do not follow the theme). Select it with the `bankFlag` prop of TextInput / PasswordInput (`none` by default).",
       },
     },
   },

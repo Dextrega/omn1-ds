@@ -1,4 +1,4 @@
-import { Icon, type IconName } from "@omn1/icons";
+import { BankFlag, Icon, type BankFlagBrand, type IconName } from "@omn1/icons";
 import {
   forwardRef,
   useId,
@@ -26,10 +26,14 @@ import { Spinner } from "../spinner";
  *
  * Active: Stroke/Primary/Medium 4px OUTSIDE → a `ring` (box-shadow), so it never changes spacing or anatomy.
  * Loading: `Spinner` Neutral, 24px. Helper is the container of Hint, Counter and ButtonLink (`helper`, default on in Full).
- * BankFlag is a 40×24 slot between the text and the Suffix; pass your own brand logo (no payment-brand artwork ships).
+ * BankFlag is a 40×24 select (`none` · `mastercard` · `visa` · `american-express` · `elo`, v1.7.0; `none` is the default and
+ * renders nothing). Prefix and Suffix are strings (v1.7.0).
  * Provisional: the 1px CENTER strokes of Filled / Required / Error / AutoCompleted are drawn fully inside, 0.5px off
  * (Tailwind has no centre alignment).
  */
+/** Options of the `bankFlag` select (v1.7.0). `none` is the default and is not rendered. */
+export type TextInputBankFlag = "none" | BankFlagBrand;
+
 export interface TextInputProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "size" | "prefix"
@@ -49,10 +53,10 @@ export interface TextInputProps extends Omit<
   error?: string;
   /** Figma: Counter — shows `n/maxLength` (requires `maxLength`). */
   counter?: boolean;
-  /** Figma: Prefix. */
-  prefix?: ReactNode;
-  /** Figma: Suffix. */
-  suffix?: ReactNode;
+  /** Figma: Prefix (text). */
+  prefix?: string;
+  /** Figma: Suffix (text). */
+  suffix?: string;
   /** Figma: LeadingIcon. */
   leadingIcon?: IconName;
   /** Figma: TrailingIcon. */
@@ -67,8 +71,11 @@ export interface TextInputProps extends Omit<
   onButtonClick?: () => void;
   /** Figma: ButtonLink — a link inside the Helper (Full only). */
   link?: ReactNode;
-  /** Figma: BankFlag (Brand Payment, 40×24) — a card / bank brand mark between the text and the Suffix. */
-  bankFlag?: ReactNode;
+  /**
+   * Figma: BankFlag (Brand Payment, 40×24) — a select of the card brand mark shown between the text and the Suffix.
+   * `none` (default) is declared but renders nothing.
+   */
+  bankFlag?: TextInputBankFlag;
   /** Figma: State=Loading. */
   loading?: boolean;
   /** Figma: State=AutoCompleted. */
@@ -112,7 +119,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
     buttonLabel = "Clear",
     onButtonClick,
     link,
-    bankFlag,
+    bankFlag = "none",
     loading = false,
     autoCompleted = false,
     required,
@@ -197,12 +204,12 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
           )}
           {...rest}
         />
-        {bankFlag && (
+        {bankFlag !== "none" && (
           <span
             data-slot="bank-flag"
             className="flex h-x3 w-x5 shrink-0 items-center justify-center overflow-hidden"
           >
-            {bankFlag}
+            <BankFlag brand={bankFlag} />
           </span>
         )}
         {suffix && <span className={cn("shrink-0 text-caption", mutedAlt)}>{suffix}</span>}

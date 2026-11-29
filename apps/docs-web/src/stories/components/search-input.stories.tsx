@@ -8,7 +8,6 @@ const meta: Meta<typeof SearchInput> = {
   tags: ["autodocs"],
   args: { placeholder: "Search", "aria-label": "Search" },
   argTypes: {
-    leadingIcon: { ...iconControl },
     trailingIcon: iconControl,
     loading: { control: "boolean" },
     disabled: { control: "boolean" },

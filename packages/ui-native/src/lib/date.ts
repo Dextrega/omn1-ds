@@ -42,6 +42,23 @@ export const formatDate = (d: Date, format: DateFormat = "dd/mm/yyyy") => {
       : `${yyyy}-${mm}-${dd}`;
 };
 
+/** Human-readable pattern of `format` for placeholders and hints (pt-BR year token: `aaaa`). */
+export const displayFormat = (format: DateFormat = "dd/mm/yyyy") =>
+  format === "yyyy-mm-dd" ? "aaaa-mm-dd" : format.replace("yyyy", "aaaa");
+
+/** Input mask: keeps the digits (max 8) and inserts the separators of `format` as the user types. */
+export const maskDate = (text: string, format: DateFormat = "dd/mm/yyyy") => {
+  const digits = text.replace(/\D/g, "").slice(0, 8);
+  const cuts = format === "yyyy-mm-dd" ? [4, 6] : [2, 4];
+  const sep = format === "yyyy-mm-dd" ? "-" : "/";
+  let out = "";
+  for (let i = 0; i < digits.length; i += 1) {
+    if (cuts.includes(i)) out += sep;
+    out += digits[i];
+  }
+  return out;
+};
+
 /** Parses a complete, valid date in `format`; returns null for anything else (e.g. 31/02/2026). */
 export const parseDate = (text: string, format: DateFormat = "dd/mm/yyyy"): Date | null => {
   const re = format === "yyyy-mm-dd" ? /^(\d{4})-(\d{2})-(\d{2})$/ : /^(\d{2})\/(\d{2})\/(\d{4})$/;
