@@ -1,3 +1,5 @@
+import { IconProvider } from "@omn1/icons";
+import { allIcons } from "@omn1/icons/all";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -1571,6 +1573,37 @@ describe("v1.6.0 inputs", () => {
       file,
     );
     expect(screen.getByText("doc.pdf")).toBeInTheDocument();
+  });
+});
+
+describe("v1.6.1 fixes", () => {
+  it("ButtonLink draws a bottom-only underline, not a ring", () => {
+    render(<ButtonLink>Go</ButtonLink>);
+    const cls = screen.getByRole("button", { name: "Go" }).className;
+    expect(cls).toContain("border-b-very-subtle");
+    expect(cls).not.toMatch(/(^|\s)ring/);
+  });
+
+  it("FileCard Single caps the height at x6 and tones the leading icon", () => {
+    const ui = (state: "enabled" | "filled") => (
+      <IconProvider icons={allIcons}>
+        <FileCard title="a.pdf" state={state} />
+      </IconProvider>
+    );
+    const { container, rerender } = render(ui("enabled"));
+    expect(container.querySelector(".max-h-x6")).not.toBeNull();
+    expect(container.querySelector(".text-surface-on-neutral-subtle.shrink-0")).not.toBeNull();
+    rerender(ui("filled"));
+    expect(container.querySelector(".text-alpha-inverse-strong.shrink-0")).not.toBeNull();
+  });
+
+  it("Calendar has no border and is capped at 312 × 284 with a hidden scrollbar", () => {
+    const { container } = render(<Calendar today={new Date(2026, 0, 15)} />);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.style.maxWidth).toBe("312px");
+    expect(root.style.maxHeight).toBe("284px");
+    expect(root.className).toContain("scrollbar-hidden");
+    expect(root.className).not.toMatch(/ring|border/);
   });
 });
 

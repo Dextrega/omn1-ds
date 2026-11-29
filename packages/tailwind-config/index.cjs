@@ -55,6 +55,17 @@ module.exports = {
     fontFamily: theme.fontFamily,
     // Tailwind derives width/height/gap/inset/… from `spacing`, so `min-h-x6` and `size-x5` work out of the box.
   },
-  plugins: [],
+  plugins: [
+    // Web only: keeps scrolling but hides the scrollbar (native uses `showsVerticalScrollIndicator={false}`).
+    function scrollbarHidden({ addUtilities }) {
+      addUtilities({
+        ".scrollbar-hidden": {
+          "scrollbar-width": "none",
+          "-ms-overflow-style": "none",
+          "&::-webkit-scrollbar": { display: "none" },
+        },
+      });
+    },
+  ],
 };
 module.exports.content = content;

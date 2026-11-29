@@ -24,9 +24,10 @@ export const formatFileMeta = (file: { name: string; size: number }) => {
 };
 
 /** Figma: _FileCard frame per State (1px OUTSIDE strokes → inside border on native). */
-export const fileCardFrame = (state: FileCardState, disabled: boolean) =>
+export const fileCardFrame = (state: FileCardState, disabled: boolean, single = true) =>
   cn(
-    "min-h-x6 flex-row items-center gap-very-subtle rounded-very-subtle border border-very-subtle px-very-subtle py-ultra-subtle",
+    "items-start justify-start rounded-very-subtle border border-very-subtle px-very-subtle",
+    single && "max-h-x6 overflow-hidden",
     disabled
       ? "border-alpha-inverse-subtle bg-surface-neutral-very-subtle"
       : {
@@ -36,6 +37,9 @@ export const fileCardFrame = (state: FileCardState, disabled: boolean) =>
           error: "border-stroke-danger-medium bg-surface-danger-very-subtle",
         }[state],
   );
+
+/** Figma: the row inside the frame (Container: padding 2px vertical, gap VerySubtle, centred). */
+export const fileCardRow = "min-h-x6 w-full flex-row items-center gap-very-subtle py-ultra-subtle";
 
 export const fileCardTitle = (state: FileCardState, disabled: boolean) =>
   cn(
@@ -52,6 +56,5 @@ export const fileCardLabel = (disabled: boolean) =>
   );
 
 export const fileCardIconTone = (state: FileCardState, disabled: boolean) =>
-  disabled || state === "enabled"
-    ? "text-surface-on-neutral-subtle"
-    : "text-surface-on-neutral-very-strong";
+  // Figma: LeadingIcon fill is Surface/OnNeutral/Subtle (Enabled, Disabled) and Opacity/Inverse/Strong (Actived, Filled, Error).
+  disabled || state === "enabled" ? "text-surface-on-neutral-subtle" : "text-alpha-inverse-strong";

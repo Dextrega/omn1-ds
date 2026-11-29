@@ -37,6 +37,9 @@ const frame: Record<FileCardState, string> = {
  * fills and 1px OUTSIDE strokes per state (Filled Surface/Neutral/VerySubtle + Opacity/Inverse/Subtle; Actived
  * Opacity/Primary/VerySubtle; Error Surface/Danger/VerySubtle + Stroke/Danger/Medium; Disabled text
  * Surface/OnNeutral/Subtle), 20px file icon, ButtonIcon SM Neutral Ghost actions.
+ * Single (v1.6.1): the frame is capped at System/x6 (48) high and aligns its content top-left (Figma: vertical
+ * auto-layout, MIN counter axis); LeadingIcon fill is Surface/OnNeutral/Subtle (Enabled, Disabled) or
+ * Opacity/Inverse/Strong (Actived, Filled, Error).
  * Provisional: Title / Label text styles (Body SM Medium / Caption) are not read from Figma; Actived is a
  * data state here (`state="active"`, e.g. uploading) because a file card is not pressable; Multiple's toggle uses
  * `chevron-down` / `chevron-up` (Figma shows a ButtonSelect instance).
@@ -89,6 +92,11 @@ export const FileCard = forwardRef<HTMLDivElement, FileCardProps>(function FileC
   const tone = disabled
     ? "bg-surface-neutral-very-subtle ring-very-subtle ring-alpha-inverse-subtle text-surface-on-neutral-subtle"
     : frame[state];
+  // Figma: LeadingIcon fill is Surface/OnNeutral/Subtle (Enabled, Disabled) and Opacity/Inverse/Strong (Actived, Filled, Error).
+  const iconTone =
+    disabled || state === "enabled"
+      ? "text-surface-on-neutral-subtle"
+      : "text-alpha-inverse-strong";
   return (
     <div
       ref={ref}
@@ -99,60 +107,66 @@ export const FileCard = forwardRef<HTMLDivElement, FileCardProps>(function FileC
         data-slot="file-card"
         data-state={disabled ? "disabled" : state}
         className={cn(
-          "flex min-h-x6 items-center gap-very-subtle rounded-very-subtle px-very-subtle py-ultra-subtle",
+          "flex flex-col items-start justify-start rounded-very-subtle px-very-subtle",
+          !multiple && "max-h-x6 overflow-hidden",
           tone,
         )}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-very-subtle py-extra-subtle">
-          <Icon name={leadingIcon} size={20} className="shrink-0" />
-          <div className="flex min-w-0 flex-col gap-extra-subtle">
-            <p className="m-0 truncate text-body-sm font-medium">{title}</p>
-            {label != null && (
-              <p
-                className={cn(
-                  "m-0 truncate text-caption font-medium",
-                  disabled ? "text-surface-on-neutral-subtle" : "text-surface-on-neutral-medium",
-                )}
-              >
-                {label}
-              </p>
-            )}
+        <div
+          data-slot="file-card-row"
+          className="flex min-h-x6 w-full items-center gap-very-subtle py-ultra-subtle"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-very-subtle py-extra-subtle">
+            <Icon name={leadingIcon} size={20} className={cn("shrink-0", iconTone)} />
+            <div className="flex min-w-0 flex-col gap-extra-subtle">
+              <p className="m-0 truncate text-body-sm font-medium">{title}</p>
+              {label != null && (
+                <p
+                  className={cn(
+                    "m-0 truncate text-caption font-medium",
+                    disabled ? "text-surface-on-neutral-subtle" : "text-surface-on-neutral-medium",
+                  )}
+                >
+                  {label}
+                </p>
+              )}
+            </div>
           </div>
+          {state === "error" && onRetry && (
+            <ButtonIcon
+              icon="rotate-ccw"
+              aria-label={retryLabel}
+              size="sm"
+              variant="neutral"
+              appearance="ghost"
+              disabled={disabled}
+              onClick={onRetry}
+            />
+          )}
+          {multiple && (
+            <ButtonIcon
+              icon={open ? "chevron-up" : "chevron-down"}
+              aria-label={toggleLabel}
+              aria-expanded={open}
+              size="sm"
+              variant="neutral"
+              appearance="ghost"
+              disabled={disabled}
+              onClick={() => setOpen((v) => !v)}
+            />
+          )}
+          {onCancel && (
+            <ButtonIcon
+              icon="x"
+              aria-label={cancelLabel}
+              size="sm"
+              variant="neutral"
+              appearance="ghost"
+              disabled={disabled}
+              onClick={onCancel}
+            />
+          )}
         </div>
-        {state === "error" && onRetry && (
-          <ButtonIcon
-            icon="rotate-ccw"
-            aria-label={retryLabel}
-            size="sm"
-            variant="neutral"
-            appearance="ghost"
-            disabled={disabled}
-            onClick={onRetry}
-          />
-        )}
-        {multiple && (
-          <ButtonIcon
-            icon={open ? "chevron-up" : "chevron-down"}
-            aria-label={toggleLabel}
-            aria-expanded={open}
-            size="sm"
-            variant="neutral"
-            appearance="ghost"
-            disabled={disabled}
-            onClick={() => setOpen((v) => !v)}
-          />
-        )}
-        {onCancel && (
-          <ButtonIcon
-            icon="x"
-            aria-label={cancelLabel}
-            size="sm"
-            variant="neutral"
-            appearance="ghost"
-            disabled={disabled}
-            onClick={onCancel}
-          />
-        )}
       </div>
       {multiple && open && (
         <div data-slot="list" className="flex flex-col gap-very-subtle">
