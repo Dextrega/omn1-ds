@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ScrollView, Text, View, type ViewProps } from "react-native";
+import { ScrollView, Text, View, type ScrollViewProps } from "react-native";
 import { cn } from "../../lib/cn";
 import {
   addDays,
@@ -18,8 +18,11 @@ import { ButtonCTA } from "../button-cta/button-cta";
 import { ButtonIcon } from "../button-icon/button-icon";
 import { DateCell, type DateCellPosition } from "../date-cell";
 import {
+  CALENDAR_MAX_HEIGHT_PX,
+  CALENDAR_MAX_WIDTH_PX,
   YEARS_PER_PAGE,
   calendarActived,
+  calendarContent,
   calendarCounter,
   calendarGridGap,
   calendarHelper,
@@ -43,7 +46,7 @@ export type CalendarVariant = "days" | "months" | "years" | "month-years" | "car
  * selected months / years / carousel days show the Actived fill only (no stroke); locale labels come from `Intl`
  * (Hermes needs `Intl` support — Android JSC builds without it fall back to English names).
  */
-export interface CalendarProps extends Omit<ViewProps, "children"> {
+export interface CalendarProps extends Omit<ScrollViewProps, "children" | "horizontal"> {
   variant?: CalendarVariant;
   mode?: "single" | "range";
   value?: Date | null;
@@ -95,6 +98,7 @@ export function Calendar({
   previousLabel = "Previous",
   nextLabel = "Next",
   className,
+  style,
   ...rest
 }: CalendarProps) {
   const today = startOfDay(todayProp ?? new Date());
@@ -245,7 +249,12 @@ export function Calendar({
       </View>
     ) : view === "month-years" ? (
       <View className={cn(calendarRow, calendarGridGap)}>
-        <ScrollView className="max-h-x30 flex-1" contentContainerClassName={calendarGridGap}>
+        <ScrollView
+          className="max-h-x30 flex-1"
+          contentContainerClassName={calendarGridGap}
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+        >
           {months.map((m, i) => (
             <View key={m} className={calendarRow}>
               {choice(m, m, "sm", i === shown.getMonth(), () =>
@@ -254,7 +263,12 @@ export function Calendar({
             </View>
           ))}
         </ScrollView>
-        <ScrollView className="max-h-x30 flex-1" contentContainerClassName={calendarGridGap}>
+        <ScrollView
+          className="max-h-x30 flex-1"
+          contentContainerClassName={calendarGridGap}
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+        >
           {Array.from({ length: 12 }, (_, i) => shown.getFullYear() - 5 + i).map((y) => (
             <View key={y} className={calendarRow}>
               {choice(String(y), String(y), "sm", y === shown.getFullYear(), () =>
@@ -288,7 +302,14 @@ export function Calendar({
     );
 
   return (
-    <View className={cn(calendarRoot, className)} {...rest}>
+    <ScrollView
+      className={cn(calendarRoot, className)}
+      contentContainerClassName={calendarContent}
+      style={[{ maxWidth: CALENDAR_MAX_WIDTH_PX, maxHeight: CALENDAR_MAX_HEIGHT_PX }, style]}
+      showsVerticalScrollIndicator={false}
+      nestedScrollEnabled
+      {...rest}
+    >
       {navigation && (
         <View className={calendarNavigation}>
           <ButtonIcon
@@ -334,6 +355,6 @@ export function Calendar({
           {counter != null && <Text className={calendarCounter}>{counter}</Text>}
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 }

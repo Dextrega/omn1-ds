@@ -115,6 +115,7 @@ import {
 } from "../src/components/range-slider/styles";
 import {
   fileCardFrame,
+  fileCardRow,
   fileCardIconTone,
   fileCardLabel,
   fileCardTitle,
@@ -131,6 +132,7 @@ import {
   calendarHint,
   calendarLabelsRow,
   calendarNavigation,
+  calendarContent,
   calendarRoot,
   calendarRow,
   calendarWeekdayCell,
@@ -454,6 +456,8 @@ function allClasses(): string[] {
   for (const state of ["enabled", "active", "filled", "error"] as const)
     for (const disabled of [true, false]) {
       add(fileCardFrame(state, disabled));
+      add(fileCardFrame(state, disabled, false));
+      add(fileCardRow);
       add(fileCardTitle(state, disabled));
       add(fileCardIconTone(state, disabled));
       add(fileCardLabel(disabled));
@@ -470,6 +474,7 @@ function allClasses(): string[] {
         }
   for (const c of [
     calendarRoot,
+    calendarContent,
     calendarNavigation,
     calendarLabelsRow,
     calendarWeekdayCell,

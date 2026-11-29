@@ -34,10 +34,12 @@ export type { DateRange };
  * Navigation (ButtonIcon SM Neutral Ghost previous / next + Period = ButtonCTA XS Neutral Ghost with chevron-down),
  * weekday Labels, 7-column Dates grid of `_DateCell`s, Helper (Hint + Counter).
  *
+ * v1.6.1: no border (Figma's 1px stroke is dropped — a border exists only on the DatePicker QuickSelect panel),
+ * `max-width` 312 and `max-height` 284, and when the content scrolls the scrollbar is hidden (`scrollbar-hidden`).
  * Verified: structure and geometry of every variant (Days 312×248; Months 3×4 ButtonCTA MD Ghost with the current month
  * Actived; Years 12 ButtonCTA SM rows; Month+Years two columns; Carroussel 15 day cards = weekday Caption
  * Opacity/Inverse/Strong + ButtonCTA LG Ghost, current Actived), Helper tokens.
- * Provisional: width uses the `x40` (320) token because no 312 token exists; `variant` is the starting view and the Period button drills Days → Months → Years (Figma only draws
+ * Provisional: the 312 / 284 limits are inline pixel constants (no token); `variant` is the starting view and the Period button drills Days → Months → Years (Figma only draws
  * static variants); Figma's weekday labels are pt-BR placeholders — labels come from `Intl` (`locale`, default `en-US`);
  * `weekStart`, `minDate` / `maxDate`, single and range selection, month / year paging (12 years per page) are code-side;
  * keyboard navigation inside the grid is Tab / Enter only.
@@ -80,6 +82,13 @@ export interface CalendarProps extends Omit<
 
 const YEARS_PER_PAGE = 12;
 
+/**
+ * Figma: Calendar min width 312 / max height 284 (raw numbers, not bound to variables, so there is no spacing token;
+ * the preset has no 312 / 284 utility). Applied as inline sizes until design binds them to variables.
+ */
+export const CALENDAR_MAX_WIDTH_PX = 312;
+export const CALENDAR_MAX_HEIGHT_PX = 284;
+
 export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
   {
     variant = "days",
@@ -106,6 +115,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     previousLabel = "Previous",
     nextLabel = "Next",
     className,
+    style,
     ...rest
   },
   ref,
@@ -271,7 +281,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       <div data-slot="calendar" className="flex gap-very-subtle">
         <div
           data-slot="months"
-          className="flex max-h-x30 flex-1 flex-col gap-very-subtle overflow-y-auto"
+          className="flex max-h-x30 flex-1 flex-col gap-very-subtle overflow-y-auto scrollbar-hidden"
         >
           {months.map((m, i) =>
             pressedBtn(
@@ -286,7 +296,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
         </div>
         <div
           data-slot="years"
-          className="flex max-h-x30 flex-1 flex-col gap-very-subtle overflow-y-auto"
+          className="flex max-h-x30 flex-1 flex-col gap-very-subtle overflow-y-auto scrollbar-hidden"
         >
           {Array.from({ length: 12 }, (_, i) => shown.getFullYear() - 5 + i).map((y) =>
             pressedBtn(
@@ -301,7 +311,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
         </div>
       </div>
     ) : (
-      <div data-slot="calendar" className="flex overflow-x-auto">
+      <div data-slot="calendar" className="flex overflow-x-auto scrollbar-hidden">
         {Array.from({ length: 15 }, (_, i) => addDays(anchor, i - 3)).map((d) => (
           <div key={d.toISOString()} className="flex min-w-x8 flex-col gap-very-subtle">
             <span className="flex text-caption font-medium text-alpha-inverse-strong">
@@ -329,9 +339,10 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       data-slot="calendar-root"
       data-view={view}
       className={cn(
-        "flex w-x40 max-w-full flex-col gap-extra-subtle rounded-very-subtle p-very-subtle font-sans ring-very-subtle ring-alpha-inverse-subtle",
+        "flex w-full flex-col gap-extra-subtle overflow-y-auto rounded-very-subtle p-very-subtle font-sans scrollbar-hidden",
         className,
       )}
+      style={{ maxWidth: CALENDAR_MAX_WIDTH_PX, maxHeight: CALENDAR_MAX_HEIGHT_PX, ...style }}
       {...rest}
     >
       {navigation && (
