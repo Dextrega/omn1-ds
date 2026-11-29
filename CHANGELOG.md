@@ -3,6 +3,44 @@
 Format (see [Changelog format](#changelog-format)): Title + Version → Summary → Breaking Changes → Added → Updated → Removed → Quality of Life (QoL).
 Newest version first. Items not verified against Figma are prefixed with **[Provisional]**.
 
+## v1.8.0 — Card, Modal, Drawer (web) and BottomSheet (native)
+
+### Summary
+
+Adds the Containment components Card, Modal and Drawer (web) and the native BottomSheet, read from Figma nodes `6:10456`, `2068:10076`, `2609:1556` and `2090:2953`. Purely additive: no existing API changes.
+
+### Breaking Changes
+
+None.
+
+### Added
+
+- In **Card** (web + native), on **Appearance, Selection, Opened, State and Read only**, added the component (Figma `6:10456`) with `appearance` (`outlined` · `solid`), `selected` (`aria-pressed`), `opened` / `defaultOpened` / `onOpenedChange`, `readOnly` and `disabled`; Hovered and Pressed are CSS / Pressable states.
+- In **Card** (web + native), on **Header, Slot and Footer**, added the `leadingIcon`, `title`, `bottomLabel`, `badge`, `headerActions`, `expandable`, `onClose`, `footerStart`, `hint` and `footerActions` slots; `children` is the Slot shown while opened.
+- In **Modal** (web + native), on **Size, Header, Slot and Footer**, added the component (Figma `2068:10076`) with `size` (`sm` 280 · `md` 480 · `lg` 640), `leadingIcon`, `title`, `description`, `closable`, `footer`, `secondaryLabel` / `primaryLabel` and `closeOnOverlayClick`.
+- In **Drawer** (web), on **Size, Header, Tabs, Slot, Loader and Footer**, added the component (Figma `2609:1556`) with `size` (`sm` 280 · `md` 560 · `lg` 960), `onBack`, `leadingIcon`, `title`, `badge`, `description`, `headerActions`, `closable`, `tabs`, `loader`, and a footer with `closeButtonLabel`, `secondaryLabel` and `primaryLabel`.
+- In **BottomSheet** (native), on **Handler, Header, Slot and Footer**, added the component (Figma `2090:2953`) with `open`, `expanded`, `background`, `handler`, `onBack`, `leadingIcon`, `title`, `description`, `headerActions`, `closable`, and a footer with the optional tertiary icon, `secondaryLabel` and `primaryLabel`.
+- In **Storybook**, on **Containment**, added the Card, Modal and Drawer stories (BottomSheet is native only and has no web story).
+
+### Updated
+
+- **[Provisional]** In **Card** (web + native), on **content API**, the slot-based API is a code decision; Figma draws fixed content.
+- **[Provisional]** In **Card** (web + native), on **Outlined / Hovered**, the look equals Enabled, as drawn in Figma.
+- **[Provisional]** In **Card, Modal, Drawer and BottomSheet**, on **2px and 4px strokes**, the strokes are drawn as rings (web) and borders (native).
+- **[Provisional]** In **Drawer** (web), on **Title**, the Display font is not in the token pipeline, so `font-sans` is used.
+- **[Provisional]** In **Modal and Drawer** (web), on **dialog behaviour**, Escape, focus trap, scroll lock and focus restore are code-only (`useDialog`).
+- **[Provisional]** In **BottomSheet** (native), on **Handler**, the Handler is not draggable.
+- **[Provisional]** In **Modal and BottomSheet** (native), on **shadow**, `nativeShadow` draws a single layer.
+
+### Removed
+
+None.
+
+### Quality of Life (QoL)
+
+- In **ui-web**, on **lib**, added the `useDialog` hook (Escape, scroll lock, focus trap and restore).
+- In **tests**, on **ui-web and ui-native**, added Tailwind / NativeWind coverage and behaviour tests for Card, Modal, Drawer and BottomSheet.
+
 ## v1.7.0 — DateInput mask and footer, TextInput bankFlag select, CommentInput resize, SearchInput icon
 
 ### Summary

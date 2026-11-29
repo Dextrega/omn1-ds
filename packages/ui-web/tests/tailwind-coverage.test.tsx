@@ -8,6 +8,9 @@ import {
   Accordion,
   Account,
   Callout,
+  Card,
+  Drawer,
+  Modal,
   Toast,
   Tooltip,
   TooltipBubble,
@@ -328,6 +331,61 @@ function renderEverything() {
               ),
           )}
         </div>
+      ))}
+      {(["outlined", "solid"] as const).flatMap((appearance) =>
+        [false, true].flatMap((selected) =>
+          [{}, { readOnly: true }, { disabled: true }, { defaultOpened: false }].map((extra, i) => (
+            <Card
+              key={`card-${appearance}-${selected}-${i}`}
+              appearance={appearance}
+              selected={selected}
+              title="Title"
+              bottomLabel="Label"
+              leadingIcon="info"
+              expandable
+              onClose={() => {}}
+              badge={<Badge size="md">Badge</Badge>}
+              hint="Hint"
+              footerStart={<Avatar size="sm" />}
+              footerActions={<ButtonCTA size="sm">Go</ButtonCTA>}
+              {...extra}
+            >
+              Content
+            </Card>
+          )),
+        ),
+      )}
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <Fragment key={`overlay-${size}`}>
+          <Modal
+            open
+            onClose={() => {}}
+            size={size}
+            title="Title"
+            description="Desc"
+            leadingIcon="info"
+            primaryLabel="Save"
+            secondaryLabel="Cancel"
+          >
+            Body
+          </Modal>
+          <Drawer
+            open
+            onClose={() => {}}
+            onBack={() => {}}
+            size={size}
+            title="Title"
+            description="Desc"
+            leadingIcon="info"
+            badge={<Badge size="md">Badge</Badge>}
+            tabs={<div>Tabs</div>}
+            loader
+            primaryLabel="Save"
+            secondaryLabel="Cancel"
+          >
+            Body
+          </Drawer>
+        </Fragment>
       ))}
       <PopOver
         title="Title"
@@ -808,7 +866,9 @@ const hasRule = (css: string, cls: string) =>
 
 describe("Tailwind coverage", () => {
   it("generates a rule for every class used by the components", async () => {
-    const { container } = renderEverything();
+    renderEverything();
+    // Modal and Drawer render in a portal on document.body.
+    const container = document.body;
     const html = container.innerHTML;
     const classes = new Set<string>();
     container.querySelectorAll("*").forEach((el) =>
