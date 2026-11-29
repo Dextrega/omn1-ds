@@ -1,4 +1,4 @@
-import { Icon, type IconName } from "@omn1/icons/native";
+import { BankFlag, Icon, type BankFlagBrand, type IconName } from "@omn1/icons/native";
 import { useState, type ReactNode } from "react";
 import {
   Text,
@@ -21,9 +21,12 @@ export * from "./styles";
 /**
  * Figma: TextInput (6:9944) — Full (88h) / Compact (48h). Same tokens as @omn1/ui-web (see its notes);
  * Active → focused (state), Hovered does not exist on touch. Active's 4px OUTSIDE stroke is an overlay ring (no layout
- * shift). Helper is the container of Hint, Counter and ButtonLink. BankFlag is a 40×24 slot (bring your own logo).
+ * shift). Helper is the container of Hint, Counter and ButtonLink. BankFlag is a 40×24 select (`none` default, not rendered; v1.7.0). Prefix and Suffix are strings (v1.7.0).
  * Provisional: the ring's outer radius (very-subtle, Figma grows it by the stroke).
  */
+/** Options of the `bankFlag` select (v1.7.0). `none` is the default and is not rendered. */
+export type TextInputBankFlag = "none" | BankFlagBrand;
+
 export interface TextInputProps extends Omit<
   RNTextInputProps,
   "className" | "editable" | "placeholderTextColor"
@@ -38,8 +41,8 @@ export interface TextInputProps extends Omit<
   /** Error message shown as the Hint. Presence switches the field to State=Error. */
   error?: string;
   counter?: boolean;
-  prefix?: ReactNode;
-  suffix?: ReactNode;
+  prefix?: string;
+  suffix?: string;
   leadingIcon?: IconName;
   trailingIcon?: IconName;
   /** Figma: Button — a trailing ButtonIcon (SM, Neutral, Ghost), e.g. clear / toggle password. `true` renders the default one (see `buttonIcon`, `buttonLabel`, `onButtonPress`); a node replaces it. */
@@ -52,8 +55,8 @@ export interface TextInputProps extends Omit<
   onButtonPress?: () => void;
   /** Figma: ButtonLink — a link inside the Helper (Full only). */
   link?: ReactNode;
-  /** Figma: BankFlag (Brand Payment, 40×24). */
-  bankFlag?: ReactNode;
+  /** Figma: BankFlag (Brand Payment, 40×24) — a select; `none` (default) renders nothing. */
+  bankFlag?: TextInputBankFlag;
   loading?: boolean;
   /** Figma: State=AutoCompleted. */
   autoCompleted?: boolean;
@@ -79,7 +82,7 @@ export function TextInput({
   buttonLabel = "Clear",
   onButtonPress,
   link,
-  bankFlag,
+  bankFlag = "none",
   loading = false,
   autoCompleted = false,
   required = false,
@@ -159,7 +162,11 @@ export function TextInput({
           )}
           {...rest}
         />
-        {bankFlag && <View className={textInputBankFlag}>{bankFlag}</View>}
+        {bankFlag !== "none" && (
+          <View className={textInputBankFlag}>
+            <BankFlag brand={bankFlag} />
+          </View>
+        )}
         {suffix && <Text className={cn("font-sans text-caption", mutedAlt)}>{suffix}</Text>}
         {loading ? (
           <Spinner variant="neutral" size={24} />

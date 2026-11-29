@@ -2,8 +2,10 @@ import { Icon, type IconName } from "@omn1/icons";
 import {
   forwardRef,
   useId,
+  useRef,
   useState,
   type ChangeEvent,
+  type PointerEvent,
   type ReactNode,
   type TextareaHTMLAttributes,
 } from "react";
@@ -18,8 +20,10 @@ import { fieldStates, type FieldState } from "../../lib/field-states";
  * Verified: fills / strokes / text colours of every state (same matrix as TextInput; Error uses
  * Background/Secondary/Subtle, bound here),
  * Label / Hint / Counter styles, 16px icons, the 12px resize Handler (Opacity/Inverse/Subtle).
- * Provisional: Figma's Required / Error Hint colour is `Surface/OnSecondary/Medium` (followed as drawn); the Handler is
- * decorative (the field resizes with the browser's own grip hidden via `resize-none`; use `rows`).
+ * v1.7.0: dragging the Handler resizes the field vertically (pointer events; the browser's own grip stays hidden via
+ * `resize-none`).
+ * Provisional: Figma's Required / Error Hint colour is `Surface/OnSecondary/Medium` (followed as drawn); the Handler
+ * drag is mouse / touch only, with no keyboard equivalent.
  */
 export interface CommentInputProps extends Omit<
   TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -89,6 +93,23 @@ export const CommentInput = forwardRef<HTMLTextAreaElement, CommentInputProps>(
       setLength(e.target.value.length);
       onChange?.(e);
     };
+    // v1.7.0: dragging the Handler resizes the field vertically (the textarea keeps its `min-h-x4` floor).
+    const drag = useRef<{ y: number; h: number; el: HTMLTextAreaElement } | null>(null);
+    const startResize = (e: PointerEvent<SVGSVGElement>) => {
+      const el = e.currentTarget.closest("[data-slot=container]")?.querySelector("textarea");
+      if (!el) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drag.current = { y: e.clientY, h: el.getBoundingClientRect().height, el };
+    };
+    const resize = (e: PointerEvent<SVGSVGElement>) => {
+      if (!drag.current) return;
+      const next = Math.max(0, drag.current.h + e.clientY - drag.current.y);
+      drag.current.el.style.height = `${next}px`;
+    };
+    const endResize = (e: PointerEvent<SVGSVGElement>) => {
+      if (drag.current) e.currentTarget.releasePointerCapture(e.pointerId);
+      drag.current = null;
+    };
     const iconTone = disabled ? "text-surface-on-neutral-subtle" : "text-alpha-inverse-strong";
     return (
       <div className={cn("flex w-full flex-col gap-extra-subtle font-sans", wrapperClassName)}>
@@ -147,13 +168,19 @@ export const CommentInput = forwardRef<HTMLTextAreaElement, CommentInputProps>(
           <svg
             data-slot="handler"
             aria-hidden="true"
+            onPointerDown={disabled ? undefined : startResize}
+            onPointerMove={resize}
+            onPointerUp={endResize}
+            onPointerCancel={endResize}
             width="12"
             height="12"
             viewBox="0 0 12 12"
             fill="none"
             className={cn(
-              "pointer-events-none absolute bottom-very-subtle right-very-subtle",
-              disabled ? "text-surface-on-neutral-subtle" : "text-alpha-inverse-subtle",
+              "absolute bottom-very-subtle right-very-subtle touch-none",
+              disabled
+                ? "pointer-events-none text-surface-on-neutral-subtle"
+                : "cursor-ns-resize text-alpha-inverse-subtle",
             )}
           >
             <path

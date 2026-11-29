@@ -21,12 +21,11 @@ import { Spinner } from "../spinner";
  * `OnNeutral/Subtle` + Neutral spinner, the clear ButtonIcon (`circle-x`, SM · Neutral · Ghost, right padding 8).
  * Interactive states are CSS: Hovered → hover:  Pressed → active:  Active → focus-within:  Filled → has text;
  * Loading is a prop. The clear button appears while there is text (Active / Filled) and calls `onClear`.
+ * v1.7.0: the LeadingIcon is fixed (`search`), it is not controllable (no `leadingIcon` prop).
  * Provisional: `disabled` (Figma has no Disabled state — it reuses the TextInput Disabled tokens); the
  * `trailingIcon` slot is optional in Figma (`maximize`) and off by default here.
  */
 export interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
-  /** Figma: LeadingIcon swap. Default `search`; `false` hides it. */
-  leadingIcon?: IconName | false;
   /** Figma: TrailingIcon (boolean + swap). */
   trailingIcon?: IconName;
   /** Figma: State=Loading. */
@@ -49,7 +48,6 @@ const field = {
 
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(function SearchInput(
   {
-    leadingIcon = "search",
     trailingIcon,
     loading = false,
     disabled,
@@ -103,7 +101,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
         className,
       )}
     >
-      {leadingIcon && <Icon name={leadingIcon} size={16} className={cn("shrink-0", muted)} />}
+      <Icon name="search" size={16} className={cn("shrink-0", muted)} />
       <input
         ref={setRefs}
         type="text"

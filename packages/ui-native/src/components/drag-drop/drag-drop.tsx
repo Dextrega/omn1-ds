@@ -61,6 +61,8 @@ export function DragDrop({
         ? "required"
         : "enabled";
   const text = disabled ? "text-surface-on-neutral-subtle" : "text-surface-on-neutral-very-strong";
+  // Figma (v1.7.0): Title-1 / Title-2 fill is Opacity/Inverse/Strong (Disabled keeps OnNeutral/Subtle).
+  const titleTone = disabled ? "text-surface-on-neutral-subtle" : "text-alpha-inverse-strong";
   return (
     <View className={cn("w-full gap-very-subtle", className)} {...rest}>
       <View className="gap-extra-subtle">
@@ -74,11 +76,11 @@ export function DragDrop({
         >
           {leadingIcon && <Icon name={leadingIcon} size={20} className={text} />}
           <View className="flex-row flex-wrap items-center justify-center gap-extra-subtle">
-            <Text className={cn("font-sans text-body-sm font-medium", text)}>{title1}</Text>
+            <Text className={cn("font-sans text-body-sm font-medium", titleTone)}>{title1}</Text>
             <ButtonLink outline size="md" variant="primary" disabled={disabled} onPress={onBrowse}>
               {browseLabel}
             </ButtonLink>
-            <Text className={cn("font-sans text-body-sm font-medium", text)}>{title2}</Text>
+            <Text className={cn("font-sans text-body-sm font-medium", titleTone)}>{title2}</Text>
           </View>
           {label && (
             <Text

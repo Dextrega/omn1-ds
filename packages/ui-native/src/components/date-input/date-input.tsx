@@ -1,8 +1,9 @@
 import { useRef, useState, type ElementRef, type ReactNode } from "react";
 import { Text, TextInput as RNTextInput, View } from "react-native";
 import { cn } from "../../lib/cn";
-import { formatDate, parseDate, type DateFormat } from "../../lib/date";
+import { displayFormat, formatDate, maskDate, parseDate, type DateFormat } from "../../lib/date";
 import { fieldActiveRing, fieldFrame, type FieldFrameState } from "../../lib/field-states";
+import { ButtonCTA } from "../button-cta/button-cta";
 import { ButtonIcon } from "../button-icon/button-icon";
 import { DatePicker, type DatePickerProps } from "../date-picker";
 import { PopOver } from "../popover/popover";
@@ -10,8 +11,9 @@ import { Spinner } from "../spinner";
 
 /**
  * Figma: DateInput (2471:8982). Same tokens and props as @omn1/ui-web (see its notes). The DatePicker opens in a PopOver
- * (a transparent `Modal` anchored to the field). Provisional: the PopOver is the default 280 wide, so the Calendar inside
- * is narrower than Figma's 312; typed text is parsed with `format` on blur / submit.
+ * (a transparent `Modal` anchored to the field). v1.7.0: masked input (`dd/mm/aaaa`), the PopOver is as wide as the field
+ * (`width="anchor"`, the Calendar's 312 cap is lifted) and always shows the Footer (Cancel / Apply; a picked day stays
+ * pending until Apply). Provisional: typed text is parsed with `format` on blur / submit; the Footer labels are English.
  */
 export interface DateInputProps {
   label?: string;
@@ -29,6 +31,8 @@ export interface DateInputProps {
   onValueChange?: (value: Date | null) => void;
   link?: ReactNode;
   calendarLabel?: string;
+  cancelLabel?: string;
+  applyLabel?: string;
   pickerProps?: Omit<DatePickerProps, "appearance" | "value" | "defaultValue" | "onValueChange">;
   className?: string;
 }
@@ -49,6 +53,8 @@ export function DateInput({
   onValueChange,
   link,
   calendarLabel = "Open calendar",
+  cancelLabel = "Cancel",
+  applyLabel = "Apply",
   pickerProps,
   className,
 }: DateInputProps) {
@@ -58,6 +64,7 @@ export function DateInput({
   const [draft, setDraft] = useState<string | null>(null);
   const [badText, setBadText] = useState(false);
   const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState<Date | null>(null);
   const [focused, setFocused] = useState(false);
   const text = draft ?? (value ? formatDate(value, format) : "");
 
@@ -75,6 +82,17 @@ export function DateInput({
     setBadText(false);
     setDraft(null);
     set(parsed);
+  };
+
+  const openPicker = () => {
+    setPending(value);
+    setOpen(true);
+  };
+  const apply = () => {
+    setDraft(null);
+    setBadText(false);
+    set(pending);
+    setOpen(false);
   };
 
   const invalid = Boolean(error) || badText;
@@ -111,11 +129,11 @@ export function DateInput({
           keyboardType="numbers-and-punctuation"
           accessibilityLabel={label}
           accessibilityState={{ disabled, busy: loading }}
-          placeholder={placeholder ?? format}
+          placeholder={placeholder ?? displayFormat(format)}
           value={text}
           onChangeText={(t) => {
             setBadText(false);
-            setDraft(t);
+            setDraft(maskDate(t, format));
           }}
           onFocus={() => setFocused(true)}
           onBlur={() => {
@@ -143,7 +161,7 @@ export function DateInput({
             variant="neutral"
             appearance="ghost"
             disabled={disabled}
-            onPress={() => setOpen((o) => !o)}
+            onPress={() => (open ? setOpen(false) : openPicker())}
           />
         )}
       </View>
@@ -152,19 +170,29 @@ export function DateInput({
         onClose={() => setOpen(false)}
         anchorRef={anchorRef}
         align={align === "top" ? "top-left" : "bottom-left"}
+        width="anchor"
+        secondaryAction={
+          <ButtonCTA size="sm" variant="primary" appearance="ghost" onPress={() => setOpen(false)}>
+            {cancelLabel}
+          </ButtonCTA>
+        }
+        primaryAction={
+          <ButtonCTA size="sm" variant="primary" appearance="solid" onPress={apply}>
+            {applyLabel}
+          </ButtonCTA>
+        }
       >
         <DatePicker
           quickSelect={false}
           {...pickerProps}
+          calendarProps={{
+            ...pickerProps?.calendarProps,
+            style: [{ maxWidth: undefined }, pickerProps?.calendarProps?.style],
+          }}
           appearance="single"
           format={format}
-          value={value}
-          onValueChange={(d) => {
-            setDraft(null);
-            setBadText(false);
-            set(d);
-            setOpen(false);
-          }}
+          value={pending}
+          onValueChange={setPending}
         />
       </PopOver>
       <View className="min-h-x2 flex-row items-center gap-very-subtle">
@@ -175,7 +203,7 @@ export function DateInput({
             dangerHint ? "text-surface-on-danger-medium" : "text-surface-on-neutral-medium",
           )}
         >
-          {badText && !error ? `Use ${format}` : (error ?? hint)}
+          {badText && !error ? `Use ${displayFormat(format)}` : (error ?? hint)}
         </Text>
         {link}
       </View>

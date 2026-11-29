@@ -3,6 +3,49 @@
 Format (see [Changelog format](#changelog-format)): Title + Version → Summary → Breaking Changes → Added → Updated → Removed → Quality of Life (QoL).
 Newest version first. Items not verified against Figma are prefixed with **[Provisional]**.
 
+## v1.7.0 — DateInput mask and footer, TextInput bankFlag select, CommentInput resize, SearchInput icon
+
+### Summary
+
+Reworks DateInput (masked `dd/mm/aaaa` typing, a popover as wide as the field, an always-on Cancel / Apply footer), turns the TextInput `bankFlag` into a select and `prefix` / `suffix` into strings, makes the CommentInput Handler draggable, fixes the SearchInput leading icon and updates the Drag&Drop title tokens (web + native).
+
+### Breaking Changes
+
+In **SearchInput** (web + native), on **`leadingIcon`**, removed the prop; the `search` icon is fixed and not controllable, so callers must stop passing `leadingIcon`.
+
+In **TextInput** (web + native, and PasswordInput / any component forwarding its props), on **`bankFlag`**, updated the prop from a node to a select (`none` · `mastercard` · `visa` · `american-express` · `elo`, default `none`), so callers passing a custom node must pick a brand.
+
+In **TextInput** (web + native), on **`prefix` and `suffix`**, updated the props from nodes to strings.
+
+In **DateInput** (web + native), on **popover**, updated the behaviour: picking a day no longer applies it; the value is committed only on Apply, so callers relying on `onValueChange` firing on pick now get it on Apply.
+
+### Added
+
+- In **DateInput** (web + native), on **popover Footer**, added the always-on Cancel / Apply footer with the `cancelLabel` and `applyLabel` props.
+- In **PopOver** (native), on **`width`**, added the `anchor` option (100% of the trigger width).
+- In **CommentInput** (web + native), on **Handler**, added the drag control that resizes the field vertically.
+
+### Updated
+
+- In **DateInput** (web + native), on **input**, updated the mask to `dd/mm/aaaa` (digits only, separators inserted while typing, placeholder and error hint use `aaaa`).
+- In **DateInput** (web + native), on **popover and DatePicker**, updated the width to 100% of the input, responsive; the Calendar 312px cap is lifted inside it.
+- In **DatePicker** (web), on **body**, updated the layout so it fills the available width.
+- In **DragDrop** (web + native), on **Title-1 and Title-2**, updated the text token from `Surface/OnNeutral/VeryStrong` to `Opacity/Inverse/Strong`.
+- In **TextInput** (web + native), on **BankFlag**, updated the slot to render the `BankFlag` mark of the selected brand; `none` is declared but not rendered.
+- **[Provisional]** In **DateInput** (web + native), on **Footer**, the Cancel / Apply labels are English; outside mousedown and Escape discard the pending day.
+- **[Provisional]** In **CommentInput** (web + native), on **Handler**, the drag has no keyboard equivalent; native draws the Handler with two rotated lines.
+- **[Provisional]** In **DragDrop** and **DateInput**, the token and behaviour changes follow the request and were not re-read in Figma.
+
+### Removed
+
+- In **SearchInput** (web + native), on **leadingIcon**, removed the `leadingIcon` prop.
+
+### Quality of Life (QoL)
+
+- In **date helpers** (web + native), added `maskDate` and `displayFormat`.
+- In **tests**, on **ui-web**, added coverage for the DateInput mask and footer, DragDrop titles, CommentInput resize, SearchInput icon and TextInput bankFlag / prefix / suffix.
+- In **Storybook**, on **TextInput**, replaced the bankFlag node story with the select.
+
 ## v1.6.2 — ButtonLink max height, Drag&Drop dashed border, DatePicker QuickSelect default
 
 ### Summary
