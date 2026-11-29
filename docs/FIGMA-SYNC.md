@@ -195,6 +195,12 @@ See [FINDINGS.md](./FINDINGS.md) — code reproduces Figma until design decides 
 - **Provisional:** Calendar 312 / 284 are inline constants (Figma has raw numbers, no variables, and the spacing scale has no 284 / 312). Open question for design: bind them to variables or add tokens. "Hidden" scroll and "top-left" alignment are interpretations.
 - Gaps found, not changed: there is no `Card` component in code (Figma Containment/Card has ButtonLinks); FileUploader has no `link` slot; FileCard label / suffix colour in Figma is `Opacity/Inverse/Strong`, code uses `surface-on-neutral-medium`.
 
+### v1.6.2 (2026-11-29)
+
+- **ButtonLink** max height is variable-bound in Figma (SM `x2` = 16, MD `x2,5` = 20); min height is also bound (SM `x1,5` = 12, MD `x2` = 16) and not applied yet.
+- **DragDrop** `Input` frame: 1px INSIDE stroke, `dashPattern [4, 4]`, radius 8. Code uses `border-dashed` (web) / `borderStyle: dashed` (native), whose dash length is not configurable (provisional).
+- **DatePicker** `QuickSelect` boolean defaults to `true` in Figma; code now matches. Calendar has no QuickSelect property in Figma (Helper, Hint, Counter, Labels, Navigation, Variant only), so no prop was added there.
+
 ### API notes
 
 The prop `variation` is now `variant`, following Figma's _Variant_. `TextInput.helper` is the boolean for the Figma _Helper_

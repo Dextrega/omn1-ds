@@ -20,6 +20,7 @@ import { cn } from "../../lib/cn";
  * underline: top / left / right weights are 0), Stroke/Neutral/Strong or Stroke/Primary/Medium, Disabled
  * Stroke/Neutral/Subtle; Outline On draws it always, Outline Off only on Hovered / Pressed. It is a `border-b`
  * (transparent when not drawn, so the box never changes size).
+ * Max height (bound in Figma): SM Spacement/x2 (16), MD Spacement/x2,5 (20) — v1.6.2.
  * Interactive states are CSS: Hovered → hover:  Pressed → active:  Disabled → `disabled` / `aria-disabled`.
  * Renders an `<a>` when `href` is given, otherwise a `<button>`. Not in Figma (a11y addition): a focus-visible ring.
  */
@@ -34,8 +35,8 @@ export const buttonLinkVariants = cva(
   {
     variants: {
       size: {
-        sm: "text-caption",
-        md: "text-body-sm",
+        sm: "max-h-x2 text-caption",
+        md: "max-h-x2-5 text-body-sm",
       },
       variant: { neutral: "", primary: "" },
       outline: { true: "", false: "" },

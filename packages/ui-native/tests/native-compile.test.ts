@@ -623,10 +623,11 @@ function allClasses(): string[] {
         for (const disabled of [true, false])
           add(checkboxBox({ selected, invalid, required, disabled }));
   // batch 2 (provisional)
-  for (const variant of ["neutral", "primary"] as const)
-    for (const outline of [true, false])
-      for (const disabled of [true, false])
-        add(buttonLinkContainer({ variant, outline, disabled }));
+  for (const size of ["sm", "md"] as const)
+    for (const variant of ["neutral", "primary"] as const)
+      for (const outline of [true, false])
+        for (const disabled of [true, false])
+          add(buttonLinkContainer({ variant, size, outline, disabled }));
   for (const size of ["sm", "md"] as const)
     for (const variant of ["neutral", "primary"] as const)
       for (const disabled of [true, false])

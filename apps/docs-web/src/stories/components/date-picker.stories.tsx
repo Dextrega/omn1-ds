@@ -5,7 +5,7 @@ const meta: Meta<typeof DatePicker> = {
   title: "Selection/DatePicker",
   component: DatePicker,
   tags: ["autodocs"],
-  args: { appearance: "single", inputs: false, quickSelect: false, today: new Date(2026, 0, 15) },
+  args: { appearance: "single", inputs: false, quickSelect: true, today: new Date(2026, 0, 15) },
   argTypes: {
     appearance: { control: "inline-radio", options: ["single", "double"] },
     inputs: { control: "boolean" },
@@ -26,5 +26,5 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
-export const WithQuickSelect: Story = { args: { quickSelect: true } };
+export const WithoutQuickSelect: Story = { args: { quickSelect: false } };
 export const Double: Story = { args: { appearance: "double", inputs: true, quickSelect: true } };

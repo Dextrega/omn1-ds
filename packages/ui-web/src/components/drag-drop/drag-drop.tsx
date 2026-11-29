@@ -17,6 +17,9 @@ import { FileCard, formatFileMeta } from "../file-card";
  * 312 wide: Label (inside the box), Title "Drag & Drop or [Browse] to upload", Icon (file-down 20), Helper, optional
  * Attachment (a `_FileCard`).
  *
+ * v1.6.2: the box stroke is a 1px DASHED border (Figma `Input` frame: dashPattern 4/4, INSIDE). CSS `border-dashed` picks its
+ * own dash length, so the 4/4 pattern is approximate (provisional).
+ *
  * Verified: box min-height System/x15, padding / gap Spacement/Subtle / VerySubtle, radius Border Radius/VerySubtle,
  * 1px INSIDE strokes and fills per state (Enabled: Opacity/Inverse/Subtle stroke; Required: Stroke/Danger/Medium;
  * Hovered: fill Opacity/Inverse/VerySubtle; Pressed: fill Opacity/Primary/VerySubtle + stroke Opacity/Primary/Strong;
@@ -80,14 +83,14 @@ export const DragDrop = forwardRef<HTMLDivElement, DragDropProps>(function DragD
   };
   const invalid = Boolean(error);
   const box = disabled
-    ? "cursor-not-allowed ring-very-subtle ring-inset ring-alpha-inverse-subtle text-surface-on-neutral-subtle"
+    ? "cursor-not-allowed border border-dashed border-very-subtle border-alpha-inverse-subtle text-surface-on-neutral-subtle"
     : over
-      ? "bg-alpha-primary-very-subtle ring-very-subtle ring-inset ring-alpha-primary-strong"
+      ? "bg-alpha-primary-very-subtle border border-dashed border-very-subtle border-alpha-primary-strong"
       : invalid
-        ? "bg-surface-danger-very-subtle ring-very-subtle ring-inset ring-stroke-danger-medium"
+        ? "bg-surface-danger-very-subtle border border-dashed border-very-subtle border-stroke-danger-medium"
         : required && list.length === 0
-          ? "ring-very-subtle ring-inset ring-stroke-danger-medium hover:bg-alpha-inverse-very-subtle active:bg-alpha-primary-very-subtle active:ring-alpha-primary-strong"
-          : "ring-very-subtle ring-inset ring-alpha-inverse-subtle hover:bg-alpha-inverse-very-subtle active:bg-alpha-primary-very-subtle active:ring-alpha-primary-strong";
+          ? "border border-dashed border-very-subtle border-stroke-danger-medium hover:bg-alpha-inverse-very-subtle active:bg-alpha-primary-very-subtle active:border-alpha-primary-strong"
+          : "border border-dashed border-very-subtle border-alpha-inverse-subtle hover:bg-alpha-inverse-very-subtle active:bg-alpha-primary-very-subtle active:border-alpha-primary-strong";
   const drag = (e: DragEvent) => {
     if (disabled) return;
     e.preventDefault();

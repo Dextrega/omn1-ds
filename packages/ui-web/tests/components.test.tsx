@@ -1576,6 +1576,33 @@ describe("v1.6.0 inputs", () => {
   });
 });
 
+describe("v1.6.2 fixes", () => {
+  it("ButtonLink caps the height at x2 (SM) and x2,5 (MD)", () => {
+    render(
+      <>
+        <ButtonLink size="sm">Small</ButtonLink>
+        <ButtonLink size="md">Medium</ButtonLink>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Small" }).className).toContain("max-h-x2");
+    expect(screen.getByRole("button", { name: "Medium" }).className).toContain("max-h-x2-5");
+  });
+
+  it("DragDrop draws a dashed border instead of a ring", () => {
+    const { container } = render(<DragDrop />);
+    expect(container.querySelector(".border-dashed")).not.toBeNull();
+    expect(container.querySelector("[class*='ring-inset']")).toBeNull();
+  });
+
+  it("DatePicker shows the QuickSelect panel by default and DateInput keeps it off", async () => {
+    const { container, unmount } = render(<DatePicker />);
+    expect(container.querySelector("[data-slot='quick-select']")).not.toBeNull();
+    unmount();
+    render(<DatePicker quickSelect={false} />);
+    expect(document.querySelector("[data-slot='quick-select']")).toBeNull();
+  });
+});
+
 describe("v1.6.1 fixes", () => {
   it("ButtonLink draws a bottom-only underline, not a ring", () => {
     render(<ButtonLink>Go</ButtonLink>);

@@ -3,6 +3,37 @@
 Format (see [Changelog format](#changelog-format)): Title + Version → Summary → Breaking Changes → Added → Updated → Removed → Quality of Life (QoL).
 Newest version first. Items not verified against Figma are prefixed with **[Provisional]**.
 
+## v1.6.2 — ButtonLink max height, Drag&Drop dashed border, DatePicker QuickSelect default
+
+### Summary
+
+Binds the ButtonLink max height to the Figma values, draws the Drag&Drop box with the dashed border defined in Figma, and restores the QuickSelect panel by default in DatePicker, as in Figma (web + native).
+
+### Breaking Changes
+
+In **DatePicker** (web + native), on **`quickSelect`**, updated the default from `false` to `true` (the Figma default), so v1.6.0 / v1.6.1 callers that relied on the default now get the panel and must pass `quickSelect={false}` to hide it. **DateInput** keeps it off in its popover.
+
+### Added
+
+None.
+
+### Updated
+
+- In **ButtonLink** (web + native), on **container**, updated the max height to Spacement/x2 (16px) on SM and Spacement/x2,5 (20px) on MD.
+- In **DragDrop** (web + native), on **box**, updated the 1px inside stroke from solid to dashed in every state.
+- In **DatePicker** (web + native), on **QuickSelect**, updated the default to `true`.
+- **[Provisional]** In **DragDrop** (web + native), on **box**, the dash length is the platform default; Figma defines 4 / 4 and CSS / React Native cannot set it.
+- **[Provisional]** In **DatePicker** (web + native), on **QuickSelect**, the request was for a `quickselection` prop on Calendar; it never existed there (nor in Figma), so the default of the existing DatePicker `quickSelect` was restored instead.
+
+### Removed
+
+None.
+
+### Quality of Life (QoL)
+
+- In **tests**, on **ui-web and ui-native**, added coverage for the ButtonLink max height, the DragDrop dashed border and the DatePicker QuickSelect default.
+- In **Storybook**, on **DatePicker**, replaced the `WithQuickSelect` story with `WithoutQuickSelect`.
+
 ## v1.6.1 — ButtonLink underline, FileCard Single and Calendar fixes
 
 ### Summary

@@ -14,6 +14,8 @@ export const buttonLinkContainer = cva(
   {
     variants: {
       variant: { neutral: "", primary: "" },
+      // Figma max height: SM Spacement/x2 (16), MD Spacement/x2,5 (20).
+      size: { sm: "max-h-x2", md: "max-h-x2-5" },
       outline: { true: "", false: "" },
       disabled: { true: "", false: "" },
     },

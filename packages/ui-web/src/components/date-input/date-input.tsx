@@ -192,6 +192,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(function D
             className={align === "top" ? "mb-very-subtle w-auto" : "mt-very-subtle w-auto"}
           >
             <DatePicker
+              quickSelect={false}
               {...pickerProps}
               appearance="single"
               format={format}
