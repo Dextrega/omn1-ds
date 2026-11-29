@@ -3,6 +3,56 @@
 Format (see [Changelog format](#changelog-format)): Title + Version → Summary → Breaking Changes → Added → Updated → Removed → Quality of Life (QoL).
 Newest version first. Items not verified against Figma are prefixed with **[Provisional]**.
 
+## v1.6.0 — Pagination Navigation, AppHeader booleans, CommentInput, MessageInput, RangeSlider, FileUploader, DateInput, SideMenu
+
+### Summary
+
+Adds the Navigation boolean to Pagination, turns the AppHeader `wizard`, `chips` and `tabs` props into booleans, and adds eleven components from Figma: CommentInput, MessageInput, RangeSlider (+ SliderHandler), FileUploader (+ DragDrop, FileCard), DateInput (+ DatePicker, Calendar, DateCell) and SideMenu (web + native).
+
+### Breaking Changes
+
+In **AppHeader** (web + native), on **`wizard`, `chips` and `tabs`**, updated the props from objects / nodes to booleans, so v1.5.0 callers must pass `wizard` / `chips` / `tabs` as booleans and move their data to `wizardProps`, `chipsProps` and `tabsContent`. This changes the released v1.5.0 API of a component added one release earlier.
+
+### Added
+
+- In **Pagination** (web + native), on **previous / next buttons**, added the boolean `navigation` (default true) from Figma.
+- In **AppHeader** (web + native), on **Wizard, Chips and Tabs rows**, added `wizardProps`, `chipsProps` and `tabsContent` to configure the rows the booleans show.
+- In **CommentInput** (web + native), on **field**, added the multi-line input (Figma 18:1033) with label, helper, hint, counter, leading / trailing icons and the Enabled · Required · Filled · Error · Disabled states.
+- In **MessageInput** (web + native), on **field**, added the message field (Figma 6:10129) with the emoji, attachment, camera, microphone and submit buttons as booleans and `onSubmit`.
+- In **RangeSlider** and **SliderHandler** (web + native), on **Single / Range × Text / Input**, added the slider (Figma 2538:18881, 2538:17777) with `min`, `max`, `step`, `value`, `defaultValue` and `onValueChange`.
+- In **FileUploader** (web + native), on **field and file list**, added the upload field (Figma 2666:11913) with Required, Error and Disabled states.
+- In **DragDrop** (web + native), on **drop zone**, added the Drag&Drop box (Figma 2666:11915) with the `attachment` boolean and the Browse link.
+- In **FileCard** (web + native), on **Single / Multiple × State**, added the `_FileCard` helper (Figma 2661:3514) with retry, cancel and an expandable list.
+- In **DateCell** (web + native), on **Selection × Variant × State**, added the `_DateCell` helper (Figma 2480:6320) with Today.
+- In **Calendar** (web + native), on **Days, Months, Years, Month+Years and Carroussel**, added the calendar (Figma 2480:7884) with single and range selection, `minDate` / `maxDate`, `locale` and `weekStart`.
+- In **DatePicker** (web + native), on **Single / Double**, added the picker (Figma 2509:11015) with the `inputs` and `quickSelect` booleans.
+- In **DateInput** (web + native), on **field and popover**, added the date field (Figma 2471:8982) that opens a DatePicker in a PopOver, with `align`, `format` and the TextInput states.
+- In **SideMenu** (web + native), on **Opened On / Off**, added the menu (Figma 6:11182) with logo, top, main and bottom slots and the `expandable`, `header`, `account`, `topMenu` and `bottomMenu` booleans.
+- In **icons**, on **library icons**, documented that MessageInput (smile, paperclip, camera, mic, send), FileCard (rotate-ccw), DatePicker (arrow-left-right) and SideMenu (panel-left-open / panel-left-close) need `IconProvider icons={allIcons}`.
+- **[Provisional]** In **CommentInput**, on **Hint and Handler**, followed Figma's `OnSecondary/Medium` hint colour in Required / Error and drew the resize Handler as decoration only (not drawn on native).
+- **[Provisional]** In **MessageInput**, on **submit button and Disabled**, drew the submit as ButtonIcon SM Primary Solid `send` and used the shared disabled frame.
+- **[Provisional]** In **RangeSlider**, on **interaction**, added drag, click-to-jump (web), keyboard and accessibility actions, right-aligned second value and handlers that cannot cross.
+- **[Provisional]** In **FileCard, FileUploader and DragDrop**, on **text styles, states and picking**, added the Title / Label styles, Actived as a data state, the filled / error presentation, drag-over as the Pressed look and, on native, an `onBrowse` callback instead of a built-in file picker.
+- **[Provisional]** In **DateCell**, on **Range radii**, rounded RangeStart / RangeEnd on the outer side only and kept RangeMiddle square.
+- **[Provisional]** In **Calendar and DatePicker**, on **behaviour and width**, added view drilling through the Period button, `Intl` labels in English, 12 years per page, a 320px width (no 312 token), English quick-select labels, and, on native, a vertical Double layout.
+- **[Provisional]** In **DateInput**, on **typing and popover**, added free-text parsing on blur / Enter, the `aria-invalid` fallback and outside-click / Escape closing.
+- **[Provisional]** In **SideMenu**, on **collapsed width and items**, used a 64px collapsed width (no 68 token), caller-provided menu items and library icons for the expand button.
+
+### Updated
+
+- In **AppHeader** (web + native), on **Storybook controls**, updated `wizard`, `chips` and `tabs` to booleans.
+- In **Pagination** (web + native), on **Storybook controls**, added the `navigation` control.
+
+### Removed
+
+None.
+
+### Quality of Life (QoL)
+
+- Tests: behaviour tests for the new inputs, dates and SideMenu, Pagination `navigation` and AppHeader booleans; every new component and state is covered by the Tailwind and NativeWind compile tests.
+- In **Storybook**, on **groups**, placed CommentInput, MessageInput, FileUploader, DragDrop, FileCard and DateInput under Inputs, RangeSlider, DateCell, Calendar and DatePicker under Selection, and SideMenu under Navigation.
+- In **docs**, on **FIGMA-SYNC**, recorded the eleven components, their groups and the provisional items.
+
 ## v1.5.0 — ButtonSelect compact, Storybook controls, social marks, SearchInput, Pagination, AppHeader
 
 ### Summary

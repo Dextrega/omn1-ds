@@ -5,9 +5,10 @@ const meta: Meta<typeof Pagination> = {
   title: "Navigation/Pagination",
   component: Pagination,
   tags: ["autodocs"],
-  args: { variant: "pages", amount: 5, defaultPage: 1 },
+  args: { variant: "pages", amount: 5, defaultPage: 1, navigation: true },
   argTypes: {
     variant: { control: "inline-radio", options: ["pages", "lines", "numbers"] },
+    navigation: { control: "boolean" },
     amount: { control: { type: "number", min: 2, max: 12, step: 1 } },
     page: { control: { type: "number", min: 1, max: 12, step: 1 } },
   },

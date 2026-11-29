@@ -36,6 +36,17 @@ import {
   SearchInput,
   Pagination,
   AppHeader,
+  CommentInput,
+  MessageInput,
+  RangeSlider,
+  FileCard,
+  FileUploader,
+  DragDrop,
+  DateCell,
+  Calendar,
+  DatePicker,
+  DateInput,
+  SideMenu,
   DotStatus,
   ItemSelect,
   PopOver,
@@ -363,15 +374,103 @@ function renderEverything() {
       {(["pages", "lines", "numbers"] as const).map((variant) => (
         <Pagination key={variant} variant={variant} amount={4} defaultPage={2} />
       ))}
+      <Pagination navigation={false} amount={3} />
       <AppHeader
         title="T"
         label="L"
         systemBar
         buttonRight02={{ icon: "search", label: "Search", dot: true }}
-        wizard={{ amount: 3 }}
-        tabs={<span>tabs</span>}
+        wizard
+        wizardProps={{ amount: 3 }}
+        chips
+        tabs
         loaderLine
       />
+      {(["enabled", "required", "error", "disabled"] as const).map((s) => (
+        <CommentInput
+          key={s}
+          label="L"
+          hint="h"
+          counter
+          maxLength={10}
+          required={s === "required"}
+          error={s === "error" ? "e" : undefined}
+          disabled={s === "disabled"}
+        />
+      ))}
+      <CommentInput label="L" defaultValue="x" leadingIcon="search" trailingIcon="x" />
+      <MessageInput aria-label="m" helper hint="h" counter maxLength={10} />
+      <MessageInput aria-label="m" defaultValue="x" helper hint="e" />
+      <MessageInput aria-label="m" disabled buttonCamera={false} buttonMicrophone={false} />
+      <RangeSlider variant="single" defaultValue={30} />
+      <RangeSlider variant="range" content="input" defaultValue={[20, 60]} />
+      <RangeSlider variant="range" disabled defaultValue={[20, 60]} />
+      {(["enabled", "active", "filled", "error"] as const).map((state) => (
+        <FileCard
+          key={state}
+          state={state}
+          title="a.pdf"
+          label="1 KB"
+          onCancel={() => {}}
+          onRetry={() => {}}
+        />
+      ))}
+      <FileCard variant="multiple" title="2 files" defaultExpanded>
+        <FileCard title="a.pdf" />
+        <FileCard title="b.pdf" state="error" />
+      </FileCard>
+      <FileUploader label="F" hint="h" required />
+      <FileUploader label="F" error="e" />
+      <FileUploader label="F" disabled />
+      <DragDrop label="D" hint="h" />
+      <DragDrop label="D" error="e" attachment />
+      <DragDrop label="D" disabled />
+      <DateCell>1</DateCell>
+      <DateCell today>2</DateCell>
+      {(["single", "start", "middle", "end"] as const).map((position) => (
+        <DateCell key={position} selected position={position}>
+          3
+        </DateCell>
+      ))}
+      <DateCell disabled>4</DateCell>
+      {(["days", "months", "years", "month-years", "carousel"] as const).map((variant) => (
+        <Calendar
+          key={variant}
+          variant={variant}
+          helper
+          hint="h"
+          counter="1"
+          defaultValue={new Date(2026, 0, 10)}
+          today={new Date(2026, 0, 5)}
+        />
+      ))}
+      <Calendar
+        mode="range"
+        defaultRangeValue={{ start: new Date(2026, 0, 3), end: new Date(2026, 0, 9) }}
+        today={new Date(2026, 0, 5)}
+      />
+      <DatePicker />
+      <DatePicker appearance="double" inputs quickSelect />
+      <DatePicker quickSelect />
+      {(["enabled", "required", "error", "disabled", "loading", "autoCompleted"] as const).map(
+        (s) => (
+          <DateInput
+            key={s}
+            label="L"
+            hint="h"
+            required={s === "required"}
+            error={s === "error" ? "e" : undefined}
+            disabled={s === "disabled"}
+            loading={s === "loading"}
+            autoCompleted={s === "autoCompleted"}
+          />
+        ),
+      )}
+      <DateInput label="L" defaultValue={new Date(2026, 0, 5)} align="top" />
+      <SideMenu topMenu bottomMenu logo="L">
+        <ItemSelect text="One" />
+      </SideMenu>
+      <SideMenu defaultOpened={false} header account={false} />
       <ButtonSelect compact size="md" label="x">
         <ItemSelect text="One" />
       </ButtonSelect>

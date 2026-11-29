@@ -2,6 +2,16 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
+  CommentInput,
+  MessageInput,
+  RangeSlider,
+  FileCard,
+  FileUploader,
+  DragDrop,
+  Calendar,
+  DatePicker,
+  DateInput,
+  SideMenu,
   Accordion,
   Account,
   Callout,
@@ -1444,13 +1454,26 @@ describe("AppHeader", () => {
       <AppHeader
         title="T"
         systemBar
-        wizard={{ amount: 3, current: 2 }}
-        tabs={<div>tabs</div>}
+        wizard
+        wizardProps={{ amount: 3, current: 2 }}
+        chips
+        chipsProps={{ children: "Open" }}
+        tabs
         loaderLine
       />,
     );
     for (const slot of ["system-bar", "navigation", "wizard", "tabs", "loader-line"])
       expect(container.querySelector(`[data-slot="${slot}"]`)).not.toBeNull();
+    expect(screen.getByText("Open")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Tab 2" })).toBeInTheDocument();
+  });
+});
+
+describe("Pagination navigation", () => {
+  it("hides the previous / next buttons when navigation is false", () => {
+    render(<Pagination navigation={false} amount={3} />);
+    expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
+    expect(screen.getAllByRole("button")).toHaveLength(3);
   });
 });
 
@@ -1485,5 +1508,152 @@ describe("SearchInput", () => {
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(input).toHaveValue("");
     expect(onClear).toHaveBeenCalled();
+  });
+});
+
+describe("v1.6.0 inputs", () => {
+  it("CommentInput counts characters and shows the error as the hint", async () => {
+    render(<CommentInput label="Note" counter maxLength={10} error="Too short" />);
+    await userEvent.type(screen.getByLabelText("Note"), "abc");
+    expect(screen.getByText("3/10")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Too short");
+  });
+
+  it("MessageInput submits on Enter and on the send button, and respects the booleans", async () => {
+    const onSubmit = vi.fn();
+    render(<MessageInput aria-label="Message" onSubmit={onSubmit} buttonCamera={false} />);
+    expect(screen.queryByRole("button", { name: "Camera" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("Message"), "hi{Enter}");
+    expect(onSubmit).toHaveBeenCalledWith("hi");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
+  it("RangeSlider moves with the keyboard and keeps handlers from crossing", async () => {
+    const onValueChange = vi.fn();
+    render(<RangeSlider variant="range" defaultValue={[20, 30]} onValueChange={onValueChange} />);
+    const min = screen.getByRole("slider", { name: "Minimum" });
+    min.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(onValueChange).toHaveBeenLastCalledWith([21, 30]);
+    await userEvent.keyboard("{End}");
+    expect(onValueChange).toHaveBeenLastCalledWith([30, 30]);
+  });
+
+  it("FileCard retries on error and toggles the list of a Multiple card", async () => {
+    const onRetry = vi.fn();
+    render(
+      <FileCard variant="multiple" state="error" title="2 files" onRetry={onRetry}>
+        <FileCard title="a.pdf" />
+      </FileCard>,
+    );
+    expect(screen.queryByText("a.pdf")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Toggle files" }));
+    expect(screen.getByText("a.pdf")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(onRetry).toHaveBeenCalled();
+  });
+
+  it("FileUploader and DragDrop list the chosen files and remove them", async () => {
+    const file = new File(["x"], "doc.pdf", { type: "application/pdf" });
+    const onChange = vi.fn();
+    const { container, unmount } = render(<FileUploader label="Upload" onChange={onChange} />);
+    await userEvent.upload(container.querySelector('input[type="file"]') as HTMLInputElement, file);
+    expect(onChange).toHaveBeenCalledWith([file]);
+    expect(screen.getByText("doc.pdf")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(screen.queryByText("doc.pdf")).toBeNull();
+    unmount();
+    const drag = render(<DragDrop attachment />);
+    await userEvent.upload(
+      drag.container.querySelector('input[type="file"]') as HTMLInputElement,
+      file,
+    );
+    expect(screen.getByText("doc.pdf")).toBeInTheDocument();
+  });
+});
+
+describe("v1.6.0 dates", () => {
+  const today = new Date(2026, 0, 15);
+  it("Calendar selects a day, pages months and drills Days → Months → Years", async () => {
+    const onValueChange = vi.fn();
+    render(<Calendar today={today} defaultMonth={today} onValueChange={onValueChange} />);
+    await userEvent.click(screen.getByRole("button", { name: /January 20, 2026/ }));
+    expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 0, 20));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("button", { name: "Feb 2026" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Feb 2026" }));
+    await userEvent.click(screen.getByRole("button", { name: "2026" }));
+    expect(screen.getByRole("button", { name: "2020" })).toBeInTheDocument();
+  });
+
+  it("Calendar range mode picks start then end", async () => {
+    const onRangeChange = vi.fn();
+    render(
+      <Calendar mode="range" today={today} defaultMonth={today} onRangeChange={onRangeChange} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /January 10, 2026/ }));
+    await userEvent.click(screen.getByRole("button", { name: /January 12, 2026/ }));
+    expect(onRangeChange).toHaveBeenLastCalledWith({
+      start: new Date(2026, 0, 10),
+      end: new Date(2026, 0, 12),
+    });
+  });
+
+  it("DatePicker Double shows inputs, quick select and swaps the dates", async () => {
+    const onRangeChange = vi.fn();
+    render(
+      <DatePicker
+        appearance="double"
+        inputs
+        quickSelect
+        today={today}
+        onRangeChange={onRangeChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole("menuitemradio", { name: "Last 7 days" }));
+    expect(onRangeChange).toHaveBeenLastCalledWith({ start: new Date(2026, 0, 9), end: today });
+    await userEvent.click(screen.getByRole("button", { name: "Swap dates" }));
+    expect(onRangeChange).toHaveBeenLastCalledWith({ start: today, end: new Date(2026, 0, 9) });
+  });
+
+  it("DateInput parses typed text, flags invalid text and picks from the popover", async () => {
+    const onValueChange = vi.fn();
+    render(<DateInput label="Birth" onValueChange={onValueChange} pickerProps={{ today }} />);
+    const input = screen.getByLabelText("Birth");
+    await userEvent.type(input, "05/03/2026");
+    await userEvent.tab();
+    expect(onValueChange).toHaveBeenLastCalledWith(new Date(2026, 2, 5));
+    await userEvent.clear(input);
+    await userEvent.type(input, "99/99/9999");
+    await userEvent.tab();
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    await userEvent.clear(input);
+    await userEvent.tab();
+    await userEvent.click(screen.getByRole("button", { name: "Open calendar" }));
+    await userEvent.click(screen.getByRole("button", { name: /January 20, 2026/ }));
+    expect(onValueChange).toHaveBeenLastCalledWith(new Date(2026, 0, 20));
+    expect(screen.queryByRole("button", { name: "Previous" })).toBeNull();
+  });
+});
+
+describe("SideMenu", () => {
+  it("collapses, hides the logo and switches Account to Compact", async () => {
+    const onOpenedChange = vi.fn();
+    render(
+      <SideMenu
+        logo={<span>Brand</span>}
+        onOpenedChange={onOpenedChange}
+        accountProps={{ username: "Ana" }}
+      >
+        <span>Item</span>
+      </SideMenu>,
+    );
+    expect(screen.getByText("Brand")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Collapse menu" }));
+    expect(onOpenedChange).toHaveBeenCalledWith(false);
+    expect(screen.queryByText("Brand")).toBeNull();
+    expect(screen.getByRole("navigation")).toHaveAttribute("data-collapsed", "true");
   });
 });

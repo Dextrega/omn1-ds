@@ -99,6 +99,53 @@ import {
   appHeaderTitle,
   appHeaderWizard,
 } from "../src/components/app-header/styles";
+import { fieldActiveRing, fieldFrame, type FieldFrameState } from "../src/lib/field-states";
+import {
+  SLIDER_HANDLER_PX,
+  clampSliderValue,
+  sliderBar,
+  sliderHandler,
+  sliderLabelRow,
+  sliderLabelText,
+  sliderRoot,
+  sliderTrack,
+  sliderValueFromTravel,
+  sliderValueRow,
+  sliderValueText,
+} from "../src/components/range-slider/styles";
+import {
+  fileCardFrame,
+  fileCardIconTone,
+  fileCardLabel,
+  fileCardTitle,
+  formatFileMeta,
+} from "../src/components/file-card/styles";
+import { dragDropBox } from "../src/components/drag-drop/styles";
+import { dateCellContainer, dateCellLabel } from "../src/components/date-cell/styles";
+import {
+  YEARS_PER_PAGE,
+  calendarActived,
+  calendarCounter,
+  calendarGridGap,
+  calendarHelper,
+  calendarHint,
+  calendarLabelsRow,
+  calendarNavigation,
+  calendarRoot,
+  calendarRow,
+  calendarWeekdayCell,
+  calendarWeekdayText,
+  chunk,
+} from "../src/components/calendar/styles";
+import { datePickerInputs, datePickerQuickSelect } from "../src/components/date-picker/styles";
+import {
+  sideMenuAccount,
+  sideMenuBottom,
+  sideMenuHeader,
+  sideMenuMain,
+  sideMenuRoot,
+  sideMenuTop,
+} from "../src/components/side-menu/styles";
 import { wizardLabel, wizardRoot, wizardStep, wizardSteps } from "../src/components/wizard/styles";
 import {
   authInputBaseCell,
@@ -371,6 +418,81 @@ function allClasses(): string[] {
   for (const c of [paginationRoot, paginationPages, paginationLines, paginationNumbers]) add(c);
   for (const a of [true, false])
     for (const c of [paginationItem(a), paginationItemLabel(a), paginationDot(a)]) add(c);
+  for (const state of [
+    "enabled",
+    "active",
+    "filled",
+    "required",
+    "error",
+    "autoCompleted",
+    "loading",
+    "disabled",
+  ] as FieldFrameState[]) {
+    add(fieldFrame(state, "min-h-x11 items-start px-subtle py-very-subtle"));
+    add(fieldFrame(state, "h-x6 items-center gap-extra-subtle pl-subtle pr-very-subtle"));
+  }
+  add(fieldActiveRing);
+  add(
+    "bg-background-secondary-subtle text-surface-on-secondary-medium min-h-x4 py-extra-subtle mt-extra-subtle min-h-x2",
+  );
+  for (const c of [
+    sliderRoot,
+    sliderTrack,
+    sliderValueRow,
+    sliderValueText,
+    sliderLabelRow,
+    sliderLabelText,
+  ])
+    add(c);
+  for (const pressed of [true, false])
+    for (const disabled of [true, false]) add(sliderHandler(pressed, disabled));
+  for (const tone of ["active", "idle"] as const)
+    for (const end of [undefined, "start", "end"] as const) add(sliderBar(tone, end));
+  expect(clampSliderValue(37, 0, 100, 5)).toBe(35);
+  expect(sliderValueFromTravel(10, 50, 100, 0, 100, 1)).toBe(60);
+  expect(SLIDER_HANDLER_PX).toBe(24);
+  for (const state of ["enabled", "active", "filled", "error"] as const)
+    for (const disabled of [true, false]) {
+      add(fileCardFrame(state, disabled));
+      add(fileCardTitle(state, disabled));
+      add(fileCardIconTone(state, disabled));
+      add(fileCardLabel(disabled));
+    }
+  expect(formatFileMeta({ name: "a.pdf", size: 1536 })).toBe("1.5 KB • PDF");
+  for (const state of ["enabled", "required", "error", "disabled"] as const)
+    add(dragDropBox(state));
+  for (const selected of [true, false])
+    for (const position of ["single", "start", "middle", "end"] as const)
+      for (const today of [true, false])
+        for (const disabled of [true, false]) {
+          add(dateCellContainer(selected, position, today, disabled));
+          add(dateCellLabel(selected, position, disabled));
+        }
+  for (const c of [
+    calendarRoot,
+    calendarNavigation,
+    calendarLabelsRow,
+    calendarWeekdayCell,
+    calendarWeekdayText,
+    calendarRow,
+    calendarGridGap,
+    calendarHelper,
+    calendarHint,
+    calendarCounter,
+    calendarActived,
+    datePickerInputs,
+    datePickerQuickSelect,
+  ])
+    add(c);
+  add("max-h-x30 min-w-x8 gap-very-subtle flex-1 items-stretch");
+  expect(YEARS_PER_PAGE).toBe(12);
+  expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+  for (const opened of [true, false]) {
+    add(sideMenuRoot(opened));
+    add(sideMenuHeader(opened));
+    add(sideMenuMain(opened));
+  }
+  for (const c of [sideMenuTop, sideMenuBottom, sideMenuAccount]) add(c);
   expect(clampPaginationAmount(99)).toBe(12);
   expect(clampPaginationPage(0, 5)).toBe(1);
   for (const c of [

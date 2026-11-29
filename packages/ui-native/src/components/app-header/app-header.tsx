@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { Text, View, type GestureResponderEvent, type ViewProps } from "react-native";
 import { cn } from "../../lib/cn";
 import { ButtonIcon } from "../button-icon";
+import { Chip, type ChipProps } from "../chips";
+import { Tabs, TabsBase, TabsList } from "../tabs";
 import { Wizard, type WizardProps } from "../wizard";
 import {
   appHeaderContent,
@@ -40,10 +42,13 @@ export interface AppHeaderProps extends Omit<ViewProps, "children"> {
   buttonRight02?: AppHeaderAction | false;
   title?: ReactNode;
   label?: ReactNode;
-  chips?: ReactNode;
+  chips?: boolean;
+  chipsProps?: Omit<ChipProps, "children"> & { children?: ReactNode };
   slot?: ReactNode;
-  wizard?: WizardProps | false;
-  tabs?: ReactNode;
+  wizard?: boolean;
+  wizardProps?: WizardProps;
+  tabs?: boolean;
+  tabsContent?: ReactNode;
   loaderLine?: boolean;
   className?: string;
 }
@@ -73,10 +78,13 @@ export function AppHeader({
   buttonRight02 = false,
   title,
   label,
-  chips,
+  chips = false,
+  chipsProps,
   slot,
   wizard = false,
-  tabs,
+  wizardProps,
+  tabs = false,
+  tabsContent,
   loaderLine = false,
   className,
   ...rest
@@ -90,7 +98,11 @@ export function AppHeader({
           <View className={appHeaderContent}>
             {title != null && text(title, appHeaderTitle)}
             {label != null && text(label, appHeaderLabel)}
-            {chips}
+            {chips && (
+              <Chip size="sm" {...chipsProps}>
+                {chipsProps?.children ?? "Label"}
+              </Chip>
+            )}
             {slot}
           </View>
           {(buttonRight02 || buttonRight01) && (
@@ -103,10 +115,24 @@ export function AppHeader({
       )}
       {wizard && (
         <View className={appHeaderWizard}>
-          <Wizard className="w-full" {...wizard} />
+          <Wizard className="w-full" {...wizardProps} />
         </View>
       )}
-      {tabs != null && tabs !== false && <View className={appHeaderTabs}>{tabs}</View>}
+      {tabs && (
+        <View className={appHeaderTabs}>
+          <Tabs defaultValue="tab-1" className="w-full">
+            <TabsList appearance="flex">
+              {tabsContent ?? (
+                <>
+                  <TabsBase value="tab-1">Tab 1</TabsBase>
+                  <TabsBase value="tab-2">Tab 2</TabsBase>
+                  <TabsBase value="tab-3">Tab 3</TabsBase>
+                </>
+              )}
+            </TabsList>
+          </Tabs>
+        </View>
+      )}
       {loaderLine && (
         <View
           accessibilityRole="progressbar"

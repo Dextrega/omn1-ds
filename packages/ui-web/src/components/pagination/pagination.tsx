@@ -33,6 +33,8 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "onCh
   variant?: PaginationVariant;
   /** Total pages. */
   amount?: number;
+  /** Figma: Navigation (boolean) — the previous / next buttons. Default true. */
+  navigation?: boolean;
   /** Controlled 1-based page. */
   page?: number;
   defaultPage?: number;
@@ -55,6 +57,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   {
     variant = "pages",
     amount = 5,
+    navigation = true,
     page,
     defaultPage = 1,
     onPageChange,
@@ -82,15 +85,17 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
       className={cn("inline-flex items-center gap-subtle", className)}
       {...rest}
     >
-      <ButtonIcon
-        icon="chevron-left"
-        aria-label={previousLabel}
-        size="sm"
-        variant="neutral"
-        appearance="ghost"
-        disabled={current <= 1}
-        onClick={() => go(current - 1)}
-      />
+      {navigation && (
+        <ButtonIcon
+          icon="chevron-left"
+          aria-label={previousLabel}
+          size="sm"
+          variant="neutral"
+          appearance="ghost"
+          disabled={current <= 1}
+          onClick={() => go(current - 1)}
+        />
+      )}
       {variant === "pages" && (
         <ul className="m-0 flex list-none items-center gap-extra-subtle p-0">
           {pages.map((n) => (
@@ -134,15 +139,17 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
           {current} / {total}
         </span>
       )}
-      <ButtonIcon
-        icon="chevron-right"
-        aria-label={nextLabel}
-        size="sm"
-        variant="neutral"
-        appearance="ghost"
-        disabled={current >= total}
-        onClick={() => go(current + 1)}
-      />
+      {navigation && (
+        <ButtonIcon
+          icon="chevron-right"
+          aria-label={nextLabel}
+          size="sm"
+          variant="neutral"
+          appearance="ghost"
+          disabled={current >= total}
+          onClick={() => go(current + 1)}
+        />
+      )}
     </nav>
   );
 });
