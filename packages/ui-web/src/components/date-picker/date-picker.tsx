@@ -48,7 +48,7 @@ export interface DatePickerProps extends Omit<
   appearance?: "single" | "double";
   /** Figma: Inputs (boolean) — the start / end text inputs row (Double). */
   inputs?: boolean;
-  /** Figma: QuickSelect (boolean) — the preset ranges panel. */
+  /** Figma: QuickSelect (boolean, default true) — the preset ranges panel. */
   quickSelect?: boolean;
   quickSelectItems?: QuickSelectItem[];
   /** Single: selected date. */
@@ -90,7 +90,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(function D
   {
     appearance = "single",
     inputs = false,
-    quickSelect = false,
+    quickSelect = true,
     quickSelectItems = defaultQuickSelectItems,
     value,
     defaultValue = null,

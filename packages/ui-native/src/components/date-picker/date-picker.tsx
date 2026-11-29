@@ -59,7 +59,7 @@ export interface DatePickerProps extends Omit<ViewProps, "children"> {
 export function DatePicker({
   appearance = "single",
   inputs = false,
-  quickSelect = false,
+  quickSelect = true,
   quickSelectItems = defaultQuickSelectItems,
   value,
   defaultValue = null,

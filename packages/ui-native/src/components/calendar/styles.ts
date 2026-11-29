@@ -1,9 +1,15 @@
 /**
- * Figma: Calendar (2480:7884) — padding Spacement/VerySubtle, gap ExtraSubtle, radius VerySubtle, 1px OUTSIDE stroke
- * Opacity/Inverse/Subtle (an inside border on native). Same tokens as @omn1/ui-web.
+ * Figma: Calendar (2480:7884) — padding Spacement/VerySubtle, gap ExtraSubtle, radius VerySubtle. Same tokens as @omn1/ui-web.
  */
-export const calendarRoot =
-  "w-full gap-extra-subtle rounded-very-subtle border border-very-subtle border-alpha-inverse-subtle p-very-subtle";
+export const calendarRoot = "w-full rounded-very-subtle";
+export const calendarContent = "gap-extra-subtle p-very-subtle";
+
+/**
+ * Figma: Calendar min width 312 / max height 284 (raw numbers, not bound to variables, so there is no spacing token).
+ * Applied as inline sizes until design binds them to variables. v1.6.1: no border (it only exists on QuickSelect).
+ */
+export const CALENDAR_MAX_WIDTH_PX = 312;
+export const CALENDAR_MAX_HEIGHT_PX = 284;
 export const calendarNavigation = "flex-row items-center gap-extra-subtle";
 export const calendarLabelsRow = "flex-row";
 export const calendarWeekdayCell = "flex-1 items-center justify-center py-very-subtle";

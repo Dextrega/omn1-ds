@@ -3,17 +3,19 @@ import { cva } from "class-variance-authority";
 /**
  * Class definitions are kept free of react-native imports so they can be unit-tested in plain Node.
  * Figma: ButtonLink (6:11853) — same tokens as @omn1/ui-web. Native has no hover; Pressed → `active:`.
- * Figma's centred 1px stroke is an inside `border` here.
+ * The Figma stroke is a 1px BOTTOM-only line (an underline; top / left / right weights are 0), so it is a `border-b`.
  */
 export type ButtonLinkVariant = "neutral" | "primary";
 export type ButtonLinkSize = "sm" | "md";
 
 export const buttonLinkContainer = cva(
-  // The 1px border is always present (transparent when the stroke is not drawn) so Outline / Pressed never change the size.
-  "relative flex-row items-center justify-center gap-extra-subtle rounded-none border border-very-subtle border-transparent",
+  // The 1px bottom border is always present (transparent when the stroke is not drawn) so Outline / Pressed never change the size.
+  "relative flex-row items-center justify-center gap-extra-subtle rounded-none border-b-very-subtle border-transparent",
   {
     variants: {
       variant: { neutral: "", primary: "" },
+      // Figma max height: SM Spacement/x2 (16), MD Spacement/x2,5 (20).
+      size: { sm: "max-h-x2", md: "max-h-x2-5" },
       outline: { true: "", false: "" },
       disabled: { true: "", false: "" },
     },

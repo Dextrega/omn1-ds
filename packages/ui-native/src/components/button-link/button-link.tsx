@@ -52,7 +52,7 @@ export function ButtonLink({
       accessibilityRole="link"
       accessibilityState={{ disabled }}
       disabled={disabled}
-      className={cn(buttonLinkContainer({ variant, outline, disabled }), className)}
+      className={cn(buttonLinkContainer({ variant, size, outline, disabled }), className)}
       {...rest}
     >
       {leadingIcon && <Icon name={leadingIcon} size={px} className={iconColor} />}

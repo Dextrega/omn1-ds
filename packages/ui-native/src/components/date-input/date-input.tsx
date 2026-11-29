@@ -154,6 +154,7 @@ export function DateInput({
         align={align === "top" ? "top-left" : "bottom-left"}
       >
         <DatePicker
+          quickSelect={false}
           {...pickerProps}
           appearance="single"
           format={format}

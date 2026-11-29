@@ -3,6 +3,73 @@
 Format (see [Changelog format](#changelog-format)): Title + Version → Summary → Breaking Changes → Added → Updated → Removed → Quality of Life (QoL).
 Newest version first. Items not verified against Figma are prefixed with **[Provisional]**.
 
+## v1.6.2 — ButtonLink max height, Drag&Drop dashed border, DatePicker QuickSelect default
+
+### Summary
+
+Binds the ButtonLink max height to the Figma values, draws the Drag&Drop box with the dashed border defined in Figma, and restores the QuickSelect panel by default in DatePicker, as in Figma (web + native).
+
+### Breaking Changes
+
+In **DatePicker** (web + native), on **`quickSelect`**, updated the default from `false` to `true` (the Figma default), so v1.6.0 / v1.6.1 callers that relied on the default now get the panel and must pass `quickSelect={false}` to hide it. **DateInput** keeps it off in its popover.
+
+### Added
+
+None.
+
+### Updated
+
+- In **ButtonLink** (web + native), on **container**, updated the max height to Spacement/x2 (16px) on SM and Spacement/x2,5 (20px) on MD.
+- In **DragDrop** (web + native), on **box**, updated the 1px inside stroke from solid to dashed in every state.
+- In **DatePicker** (web + native), on **QuickSelect**, updated the default to `true`.
+- **[Provisional]** In **DragDrop** (web + native), on **box**, the dash length is the platform default; Figma defines 4 / 4 and CSS / React Native cannot set it.
+- **[Provisional]** In **DatePicker** (web + native), on **QuickSelect**, the request was for a `quickselection` prop on Calendar; it never existed there (nor in Figma), so the default of the existing DatePicker `quickSelect` was restored instead.
+
+### Removed
+
+None.
+
+### Quality of Life (QoL)
+
+- In **tests**, on **ui-web and ui-native**, added coverage for the ButtonLink max height, the DragDrop dashed border and the DatePicker QuickSelect default.
+- In **Storybook**, on **DatePicker**, replaced the `WithQuickSelect` story with `WithoutQuickSelect`.
+
+## v1.6.1 — ButtonLink underline, FileCard Single and Calendar fixes
+
+### Summary
+
+Aligns ButtonLink with the Figma underline (a bottom-only 1px stroke instead of a four-side ring) in web and native, which fixes every component that uses it (Drag&Drop, AuthInput, Toast, TextInput, ComboBox, CounterInput, MessageInput, DateInput). Adjusts FileCard Single (max height, leading icon token, top-left alignment) and the Calendar (no border, max size, hidden scrollbar).
+
+### Breaking Changes
+
+None.
+
+### Added
+
+None.
+
+### Updated
+
+- In **ButtonLink** (web + native), on **container, all states**, updated the stroke from a four-side ring to a 1px bottom-only underline (`Stroke/Neutral/Strong`, `Stroke/Primary/Medium`, `Stroke/Neutral/Subtle` when disabled), drawn always with Outline On and only on Hovered / Pressed with Outline Off.
+- In **DragDrop** (web + native), on **Browse link**, updated the ButtonLink to the underline above (no code change, it uses the shared ButtonLink).
+- In **FileCard** (web + native), on **Single container**, updated the max height to Spacement/x6 (48px) and aligned the content to the top-left.
+- In **FileCard** (web + native), on **leadingIcon**, updated the colour to `Surface/OnNeutral/Subtle` (Enabled, Disabled) and `Opacity/Inverse/Strong` (Actived, Filled, Error).
+- In **Calendar** (web + native), on **container**, updated the max width to 312px and the max height to 284px.
+- In **Calendar** (web + native), on **scroll**, updated the overflow so the scrollbar is hidden while the content stays scrollable.
+- In **Calendar** (web + native), on **container**, removed the border; it now exists only on the QuickSelect panel.
+- **[Provisional]** In **Calendar** (web + native), on **max width / max height**, 312 and 284 are inline pixel constants (`CALENDAR_MAX_WIDTH_PX`, `CALENDAR_MAX_HEIGHT_PX`) because the Figma values are not bound to variables.
+- **[Provisional]** In **Calendar** (web + native), on **scroll**, "hidden" was read as a hidden scrollbar, not clipped content.
+- **[Provisional]** In **FileCard** (web + native), on **Single container**, "align top-left" was read as `items-start justify-start` on the frame.
+
+### Removed
+
+- In **Calendar** (web + native), on **container**, removed the outside 1px `Opacity/Inverse/Subtle` border.
+
+### Quality of Life (QoL)
+
+- In **tailwind-config**, on **preset**, added the web-only `scrollbar-hidden` utility.
+- In **tests**, on **ui-web and ui-native**, added coverage for the ButtonLink underline, FileCard Single and the Calendar limits.
+
 ## v1.6.0 — Pagination Navigation, AppHeader booleans, CommentInput, MessageInput, RangeSlider, FileUploader, DateInput, SideMenu
 
 ### Summary
