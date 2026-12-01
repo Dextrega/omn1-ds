@@ -3,6 +3,63 @@
 Format (see [Changelog format](#changelog-format)): Title + Version → Summary → Breaking Changes → Added → Updated → Removed → Quality of Life (QoL).
 Newest version first. Items not verified against Figma are prefixed with **[Provisional]**.
 
+## v1.9.0 — Pagination Controller / Counter / align, Card AvatarFooter and Solid Selected, Modal and Drawer props
+
+### Summary
+
+Reworks Pagination (560px `pages`, wrapping `lines` / `numbers`, `align`, `Controller` container, `counter`), renames the Card `footerStart` to `avatarFooter` and re-tokens Solid / Selected, and rebuilds the Modal and Drawer prop surface (`type` select, `false` defaults and `setObject` buttons). The Pagination, Modal and Drawer changes follow the request; the Figma nodes read today still show the previous structure.
+
+### Breaking Changes
+
+In **Card** (web + native), on **`footerStart`**, updated the prop name to `avatarFooter`, so callers must rename it.
+
+In **Modal** (web + native), on **`primaryLabel`, `onPrimary`, `secondaryLabel` and `onSecondary`**, removed the props in favour of the `buttonPrimary` / `buttonSecondary` objects (`{ label, onClick, … }`), so callers must migrate; the footer no longer renders default "Cancel" / "Confirm" buttons.
+
+In **Modal** (web + native), on **`header` and `footer`**, updated the defaults from `true` to `false`, so callers must pass `header` / `footer` to keep them visible.
+
+In **Drawer** (web), on **`primaryLabel`, `onPrimary`, `secondaryLabel`, `onSecondary` and `headerActions`**, removed the props in favour of `buttonPrimary`, `buttonSecondary`, `buttonExtra` and `buttonSelect`.
+
+In **Drawer** (web), on **`closable`**, updated the prop to `buttonClosable` with default `false`.
+
+In **Drawer** (web), on **`header` and `footer`**, updated the defaults from `true` to `false`; `badge` now takes an object (`{ label, … }`), `loader` takes `false | true | { active }` and `onBack` only renders with `buttonBack`.
+
+### Added
+
+- In **Pagination** (web + native), on **`align`**, added the prop (`left` · `center` · `right`, default `left`) that places the Pagination in its parent.
+- In **Pagination** (web + native), on **Counter**, added the `counter` string prop, rendered only when a value is given (default `false`).
+- In **Pagination** (web + native), on **Controller**, added the `controller` boolean container (default `true`) that wraps Visualization and Counter at 100% width with the content aligned left.
+- In **Pagination** (web + native), on **Visualization**, added the `visualization` boolean for the `pages` variant (default `true`).
+- In **Modal** (web + native), on **`type`**, added the select (`sm` · `md` · `lg`, default `sm`); `size` stays as a deprecated alias.
+- In **Modal** (web + native), on **`buttonPrimary` and `buttonSecondary`**, added the `setObject` props (default `false`) that take ButtonCTA props plus `label`.
+- In **Drawer** (web), on **`type`**, added the select (`sm` · `md` · `lg`, default `sm`); `size` stays as a deprecated alias.
+- In **Drawer** (web), on **header, content and footer**, added `buttonBack`, `buttonClosable`, `badge`, `buttonExtra`, `buttonSelect`, `tabs`, `loader`, `buttonPrimary` and `buttonSecondary` (all default `false`).
+- In **Storybook**, on **Pagination, Card, Modal and Drawer**, added the Aligned, WithCounter, WithIconAndLabel, SolidSelected, Bare and WithActions stories.
+
+### Updated
+
+- In **Pagination** (web + native), on **variant=pages**, updated the default width to 560px (`w-x70`).
+- In **Pagination** (web + native), on **variant=lines and variant=numbers**, updated the width to wrap its content.
+- In **Pagination** (web + native), on **variant=lines and variant=numbers**, updated Visualization to be always drawn (no toggle).
+- In **Card** (web + native), on **Solid / Selected**, updated the footer rule to `Opacity/Inverse/Subtle` on the white alphas (`alpha-neutral-subtle`) and the header ButtonIcons to the `inverse` variant, following sample `54880:10691`.
+- In **Card** (web + native), on **`leadingIcon` and `bottomLabel`**, updated the defaults to `false` (not rendered).
+- In **Modal** (web + native), on **`leadingIcon`, `title` and `description`**, updated the defaults to `false` (not rendered).
+- In **Drawer** (web), on **`leadingIcon`, `title` and `description`**, updated the defaults to `false` (not rendered).
+- **[Provisional]** In **Pagination** (web + native), on **align and Controller**, the interpretation (`align` positions the component in its parent; Controller is `flex-1` between the buttons) is from the request; the Figma node `2320:1211` still shows the previous structure.
+- **[Provisional]** In **Modal and Drawer** (web), on **`type`**, Figma still names the property `Size`; `type` was added from the request.
+- **[Provisional]** In **Card** (web + native), on **Solid / Selected**, the ButtonLink, ChipsSelect and footer ButtonCTA (Inverse Solid) are slot content; only the header ButtonIcons are switched to `inverse` by the component.
+- **[Provisional]** In **Drawer** (web), on **`tabs`**, the prop stays a node (the Figma Tabs instance).
+
+### Removed
+
+- In **Card** (web + native), on **`footerStart`**, removed the prop name (see Breaking Changes).
+- In **Modal** (web + native), on **footer labels**, removed the `primaryLabel`, `onPrimary`, `secondaryLabel` and `onSecondary` props.
+- In **Drawer** (web), on **header**, removed the `headerActions`, `closable`, `primaryLabel`, `onPrimary`, `secondaryLabel` and `onSecondary` props.
+
+### Quality of Life (QoL)
+
+- In **ui-web and ui-native**, on **lib**, added `slot-objects` with the `OverlayButton` (web also `OverlayIconButton`, `OverlayBadge`, `OverlaySelect`) types and `splitButton`.
+- In **tests**, on **ui-web and ui-native**, added Tailwind / NativeWind coverage and behaviour tests for the Pagination props, the Card defaults and the Modal / Drawer objects.
+
 ## v1.8.0 — Card, Modal, Drawer (web) and BottomSheet (native)
 
 ### Summary

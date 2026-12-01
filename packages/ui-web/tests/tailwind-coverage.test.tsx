@@ -346,7 +346,7 @@ function renderEverything() {
               onClose={() => {}}
               badge={<Badge size="md">Badge</Badge>}
               hint="Hint"
-              footerStart={<Avatar size="sm" />}
+              avatarFooter={<Avatar size="sm" />}
               footerActions={<ButtonCTA size="sm">Go</ButtonCTA>}
               {...extra}
             >
@@ -355,33 +355,40 @@ function renderEverything() {
           )),
         ),
       )}
-      {(["sm", "md", "lg"] as const).map((size) => (
-        <Fragment key={`overlay-${size}`}>
+      {(["sm", "md", "lg"] as const).map((type) => (
+        <Fragment key={`overlay-${type}`}>
           <Modal
             open
             onClose={() => {}}
-            size={size}
+            type={type}
+            header
+            footer
             title="Title"
             description="Desc"
             leadingIcon="info"
-            primaryLabel="Save"
-            secondaryLabel="Cancel"
+            buttonPrimary={{ label: "Save" }}
+            buttonSecondary={{ label: "Cancel" }}
           >
             Body
           </Modal>
           <Drawer
             open
             onClose={() => {}}
-            onBack={() => {}}
-            size={size}
+            type={type}
+            header
+            footer
+            buttonBack
+            buttonClosable
             title="Title"
             description="Desc"
             leadingIcon="info"
-            badge={<Badge size="md">Badge</Badge>}
+            badge={{ label: "Badge", leadingIcon: "info" }}
+            buttonExtra={{ icon: "x", "aria-label": "Extra" }}
+            buttonSelect={{ label: "Select", leadingIcon: "info" }}
             tabs={<div>Tabs</div>}
-            loader
-            primaryLabel="Save"
-            secondaryLabel="Cancel"
+            loader={{ active: 2 }}
+            buttonPrimary={{ label: "Save" }}
+            buttonSecondary={{ label: "Cancel" }}
           >
             Body
           </Drawer>
@@ -433,6 +440,11 @@ function renderEverything() {
         <Pagination key={variant} variant={variant} amount={4} defaultPage={2} />
       ))}
       <Pagination navigation={false} amount={3} />
+      {(["left", "center", "right"] as const).map((align) => (
+        <Pagination key={`align-${align}`} align={align} amount={4} counter="of 40 results" />
+      ))}
+      <Pagination variant="numbers" controller={false} amount={4} />
+      <Pagination visualization={false} counter="12 items" amount={4} />
       <AppHeader
         title="T"
         label="L"

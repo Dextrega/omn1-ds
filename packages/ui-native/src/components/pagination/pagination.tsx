@@ -5,6 +5,9 @@ import { ButtonIcon } from "../button-icon";
 import {
   clampPaginationAmount,
   clampPaginationPage,
+  paginationAlign,
+  paginationController,
+  paginationCounter,
   paginationDot,
   paginationItem,
   paginationItemLabel,
@@ -12,6 +15,8 @@ import {
   paginationNumbers,
   paginationPages,
   paginationRoot,
+  paginationWidth,
+  type PaginationAlign,
   type PaginationVariant,
 } from "./styles";
 
@@ -26,6 +31,14 @@ export interface PaginationProps extends Omit<ViewProps, "children"> {
   amount?: number;
   /** Figma: Navigation (boolean) — the previous / next buttons. Default true. */
   navigation?: boolean;
+  /** Alignment of the Pagination inside its parent. Default `left`. */
+  align?: PaginationAlign;
+  /** Figma: Controller (boolean) — the container that holds Visualization and Counter. Default true. */
+  controller?: boolean;
+  /** Figma: Visualization (boolean, `pages` only). Default true. */
+  visualization?: boolean;
+  /** Figma: Counter (string), rendered only when given (default false). */
+  counter?: string | false;
   page?: number;
   defaultPage?: number;
   onPageChange?: (page: number) => void;
@@ -38,6 +51,10 @@ export function Pagination({
   variant = "pages",
   amount = 5,
   navigation = true,
+  align = "left",
+  controller = true,
+  visualization = true,
+  counter = false,
   page,
   defaultPage = 1,
   onPageChange,
@@ -57,7 +74,11 @@ export function Pagination({
   const pages = Array.from({ length: total }, (_, i) => i + 1);
 
   return (
-    <View accessibilityRole="toolbar" className={cn(paginationRoot, className)} {...rest}>
+    <View
+      accessibilityRole="toolbar"
+      className={cn(paginationRoot, paginationWidth(variant), paginationAlign(align), className)}
+      {...rest}
+    >
       {navigation && (
         <ButtonIcon
           icon="chevron-left"
@@ -69,41 +90,46 @@ export function Pagination({
           onPress={() => go(current - 1)}
         />
       )}
-      {variant === "pages" && (
-        <View className={paginationPages}>
-          {pages.map((n) => (
-            <Pressable
-              key={n}
-              accessibilityRole="button"
-              accessibilityLabel={`Page ${n}`}
-              accessibilityState={{ selected: n === current }}
-              className={paginationItem(n === current)}
-              onPress={() => go(n)}
-            >
-              <Text className={paginationItemLabel(n === current)}>{n}</Text>
-            </Pressable>
-          ))}
+      {controller && (
+        <View className={paginationController}>
+          {variant === "pages" && visualization && (
+            <View className={paginationPages}>
+              {pages.map((n) => (
+                <Pressable
+                  key={n}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Page ${n}`}
+                  accessibilityState={{ selected: n === current }}
+                  className={paginationItem(n === current)}
+                  onPress={() => go(n)}
+                >
+                  <Text className={paginationItemLabel(n === current)}>{n}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          {variant === "lines" && (
+            <View className={paginationLines}>
+              {pages.map((n) => (
+                <Pressable
+                  key={n}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Page ${n}`}
+                  accessibilityState={{ selected: n === current }}
+                  hitSlop={8}
+                  className={paginationDot(n === current)}
+                  onPress={() => go(n)}
+                />
+              ))}
+            </View>
+          )}
+          {variant === "numbers" && (
+            <Text accessibilityLiveRegion="polite" className={paginationNumbers}>
+              {current} / {total}
+            </Text>
+          )}
+          {counter ? <Text className={paginationCounter}>{counter}</Text> : null}
         </View>
-      )}
-      {variant === "lines" && (
-        <View className={paginationLines}>
-          {pages.map((n) => (
-            <Pressable
-              key={n}
-              accessibilityRole="button"
-              accessibilityLabel={`Page ${n}`}
-              accessibilityState={{ selected: n === current }}
-              hitSlop={8}
-              className={paginationDot(n === current)}
-              onPress={() => go(n)}
-            />
-          ))}
-        </View>
-      )}
-      {variant === "numbers" && (
-        <Text accessibilityLiveRegion="polite" className={paginationNumbers}>
-          {current} / {total}
-        </Text>
       )}
       {navigation && (
         <ButtonIcon

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Modal as RNModal, Pressable, Text, View } from "react-native";
 import { cn } from "../../lib/cn";
 import { ButtonCTA } from "../button-cta/button-cta";
+import { splitButton, type OverlayButton } from "../../lib/slot-objects";
 import { ButtonIcon } from "../button-icon/button-icon";
 import {
   modalFooter,
@@ -20,23 +21,25 @@ export * from "./styles";
 /**
  * Figma: Modal (2068:10076). Same props and tokens as @omn1/ui-web, rendered in a React Native `Modal`
  * (Overlay `Opacity/Inverse/Medium`, panel centred, SM 280 / MD 480 / LG 640).
+ * v1.9.0: `type` (select) replaces `size` (kept as a deprecated alias); `header` / `footer` default false; `leadingIcon`,
+ * `title`, `description` default false; footer buttons are `buttonPrimary` / `buttonSecondary` objects.
  * Provisional: native shadow is single-layer (platform limit); the panel is capped to the screen width.
  */
 export interface ModalProps {
   open: boolean;
   onClose: () => void;
+  type?: ModalSize;
+  /** @deprecated Use `type`. */
   size?: ModalSize;
   header?: boolean;
-  leadingIcon?: IconName;
-  title?: string;
-  description?: string;
+  leadingIcon?: IconName | false;
+  title?: string | false;
+  description?: string | false;
   closable?: boolean;
   closeLabel?: string;
   footer?: boolean;
-  secondaryLabel?: string;
-  onSecondary?: () => void;
-  primaryLabel?: string;
-  onPrimary?: () => void;
+  buttonSecondary?: OverlayButton | false;
+  buttonPrimary?: OverlayButton | false;
   closeOnOverlayPress?: boolean;
   className?: string;
   children?: ReactNode;
@@ -45,22 +48,23 @@ export interface ModalProps {
 export function Modal({
   open,
   onClose,
-  size = "sm",
-  header = true,
-  leadingIcon,
-  title,
-  description,
+  type,
+  size,
+  header = false,
+  leadingIcon = false,
+  title = false,
+  description = false,
   closable = true,
   closeLabel = "Close",
-  footer = true,
-  secondaryLabel = "Cancel",
-  onSecondary,
-  primaryLabel = "Confirm",
-  onPrimary,
+  footer = false,
+  buttonSecondary = false,
+  buttonPrimary = false,
   closeOnOverlayPress = true,
   className,
   children,
 }: ModalProps) {
+  const secondary = buttonSecondary ? splitButton(buttonSecondary) : null;
+  const primary = buttonPrimary ? splitButton(buttonPrimary) : null;
   return (
     <RNModal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable
@@ -72,7 +76,7 @@ export function Modal({
           accessibilityViewIsModal
           onPress={() => {}}
           style={modalShadow}
-          className={cn(modalPanel, modalWidth[size], className)}
+          className={cn(modalPanel, modalWidth[type ?? size ?? "sm"], className)}
         >
           {header && (
             <View className={modalHeader}>
@@ -117,24 +121,29 @@ export function Modal({
           <View className={modalSlot}>{children}</View>
           {footer && (
             <View className={modalFooter}>
-              <ButtonCTA
-                size="md"
-                variant="primary"
-                appearance="ghost"
-                className="flex-1"
-                onPress={onSecondary ?? onClose}
-              >
-                {secondaryLabel}
-              </ButtonCTA>
-              <ButtonCTA
-                size="md"
-                variant="primary"
-                appearance="solid"
-                className="flex-1"
-                onPress={onPrimary}
-              >
-                {primaryLabel}
-              </ButtonCTA>
+              {secondary && (
+                <ButtonCTA
+                  size="md"
+                  variant="primary"
+                  appearance="ghost"
+                  {...secondary.rest}
+                  className={cn("flex-1", secondary.rest.className)}
+                  onPress={secondary.rest.onPress ?? onClose}
+                >
+                  {secondary.label}
+                </ButtonCTA>
+              )}
+              {primary && (
+                <ButtonCTA
+                  size="md"
+                  variant="primary"
+                  appearance="solid"
+                  {...primary.rest}
+                  className={cn("flex-1", primary.rest.className)}
+                >
+                  {primary.label}
+                </ButtonCTA>
+              )}
             </View>
           )}
         </Pressable>

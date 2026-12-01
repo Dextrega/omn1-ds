@@ -6,6 +6,7 @@ import { cn } from "../../lib/cn";
 import { useDialog } from "../../lib/use-dialog";
 import { ButtonCTA } from "../button-cta/button-cta";
 import { ButtonIcon } from "../button-icon/button-icon";
+import { splitButton, type OverlayButton } from "../../lib/slot-objects";
 
 /**
  * Figma: Modal (component set 2068:10076) — Size SM (280) / MD (480) / LG (640), centred on an Overlay.
@@ -17,6 +18,9 @@ import { ButtonIcon } from "../button-icon/button-icon";
  * `Opacity/Inverse/VeryStrong` and a SM Neutral Ghost ButtonIcon (`x`); Slot (pad Subtle, gap Medium); Footer (padX Subtle,
  * top Subtle, bottom Medium, gap Subtle) with a MD Primary Ghost ButtonCTA (secondary) and a MD Primary Solid ButtonCTA
  * (primary), each filling half the row.
+ * v1.9.0 (requested; Figma still reads Size / booleans): `type` (select sm · md · lg; `size` stays as a deprecated alias),
+ * `header` / `footer` default false, `leadingIcon` (select), `title` and `description` (strings) default false, and the
+ * footer buttons are `buttonPrimary` / `buttonSecondary` objects (default false = not rendered).
  * Provisional: the dialog behaviour (portal, Escape / overlay click to close, focus trap, scroll lock) is code-only;
  * Figma draws only the static states; the Figma `Footer` has a pointer cursor with no action defined.
  */
@@ -28,24 +32,27 @@ export const modalSize = cva("", {
 export interface ModalProps {
   open: boolean;
   onClose: () => void;
+  /** Figma: Size (select). Default `sm`. */
+  type?: "sm" | "md" | "lg";
+  /** @deprecated Use `type`. */
   size?: "sm" | "md" | "lg";
-  /** Figma: Header (boolean). */
+  /** Figma: Header (boolean, default false). */
   header?: boolean;
-  /** Figma: LeadingIcon. */
-  leadingIcon?: IconName;
-  title?: ReactNode;
-  description?: ReactNode;
+  /** Figma: LeadingIcon (select, default false: not rendered). */
+  leadingIcon?: IconName | false;
+  /** Figma: Title (string, default false). */
+  title?: ReactNode | false;
+  /** Figma: Description (string, default false). */
+  description?: ReactNode | false;
   /** Figma: ButtonClosable (boolean, default true). */
   closable?: boolean;
   closeLabel?: string;
-  /** Figma: Footer (boolean, default true). */
+  /** Figma: Footer (boolean, default false). */
   footer?: boolean;
-  /** Figma: ButtonSecondary text; `onSecondary` defaults to `onClose`. */
-  secondaryLabel?: ReactNode;
-  onSecondary?: () => void;
-  /** Figma: ButtonPrimary text. */
-  primaryLabel?: ReactNode;
-  onPrimary?: () => void;
+  /** Figma: ButtonSecondary (setObject, default false). `onClick` defaults to `onClose`. */
+  buttonSecondary?: OverlayButton | false;
+  /** Figma: ButtonPrimary (setObject, default false). */
+  buttonPrimary?: OverlayButton | false;
   /** Close when the Overlay is clicked (default true). */
   closeOnOverlayClick?: boolean;
   className?: string;
@@ -56,24 +63,25 @@ export interface ModalProps {
 export function Modal({
   open,
   onClose,
-  size = "sm",
-  header = true,
-  leadingIcon,
-  title,
-  description,
+  type,
+  size,
+  header = false,
+  leadingIcon = false,
+  title = false,
+  description = false,
   closable = true,
   closeLabel = "Close",
-  footer = true,
-  secondaryLabel = "Cancel",
-  onSecondary,
-  primaryLabel = "Confirm",
-  onPrimary,
+  footer = false,
+  buttonSecondary = false,
+  buttonPrimary = false,
   closeOnOverlayClick = true,
   className,
   children,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const secondary = buttonSecondary ? splitButton(buttonSecondary) : null;
+  const primary = buttonPrimary ? splitButton(buttonPrimary) : null;
   useDialog(open, panelRef, onClose);
   if (!open || typeof document === "undefined") return null;
 
@@ -96,7 +104,7 @@ export function Modal({
         tabIndex={-1}
         className={cn(
           "flex max-h-full max-w-full flex-col overflow-clip rounded-corner-subtle bg-surface-neutral-very-subtle font-sans shadow-level-3 ring-very-subtle ring-inset ring-alpha-inverse-subtle outline-none",
-          modalSize({ size }),
+          modalSize({ size: type ?? size ?? "sm" }),
           className,
         )}
       >
@@ -150,24 +158,29 @@ export function Modal({
             data-slot="modal-footer"
             className="flex shrink-0 items-center gap-subtle px-subtle pb-medium pt-subtle"
           >
-            <ButtonCTA
-              size="md"
-              variant="primary"
-              appearance="ghost"
-              className="flex-1"
-              onClick={onSecondary ?? onClose}
-            >
-              {secondaryLabel}
-            </ButtonCTA>
-            <ButtonCTA
-              size="md"
-              variant="primary"
-              appearance="solid"
-              className="flex-1"
-              onClick={onPrimary}
-            >
-              {primaryLabel}
-            </ButtonCTA>
+            {secondary && (
+              <ButtonCTA
+                size="md"
+                variant="primary"
+                appearance="ghost"
+                {...secondary.rest}
+                className={cn("flex-1", secondary.rest.className)}
+                onClick={secondary.rest.onClick ?? onClose}
+              >
+                {secondary.label}
+              </ButtonCTA>
+            )}
+            {primary && (
+              <ButtonCTA
+                size="md"
+                variant="primary"
+                appearance="solid"
+                {...primary.rest}
+                className={cn("flex-1", primary.rest.className)}
+              >
+                {primary.label}
+              </ButtonCTA>
+            )}
           </div>
         )}
       </div>

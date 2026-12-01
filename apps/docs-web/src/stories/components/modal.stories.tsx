@@ -6,7 +6,15 @@ const meta: Meta<typeof Modal> = {
   title: "Containment/Modal",
   component: Modal,
   tags: ["autodocs"],
-  args: { title: "Title", size: "sm" },
+  args: {
+    type: "sm",
+    header: true,
+    title: "Title",
+    footer: true,
+    buttonPrimary: { label: "Confirm" },
+    buttonSecondary: { label: "Cancel" },
+  },
+  argTypes: { type: { control: "inline-radio", options: ["sm", "md", "lg"] } },
   parameters: {
     docs: {
       description: {
@@ -22,12 +30,7 @@ const meta: Meta<typeof Modal> = {
         <ButtonCTA variant="primary" onClick={() => setOpen(true)}>
           Open modal
         </ButtonCTA>
-        <Modal
-          {...args}
-          open={open}
-          onClose={() => setOpen(false)}
-          onPrimary={() => setOpen(false)}
-        >
+        <Modal {...args} open={open} onClose={() => setOpen(false)}>
           <p className="text-body-sm text-alpha-inverse-very-strong">Modal content</p>
         </Modal>
       </>
@@ -38,6 +41,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Small: Story = {};
-export const Medium: Story = { args: { size: "md", description: "Description" } };
-export const Large: Story = { args: { size: "lg", leadingIcon: "info" } };
+export const Medium: Story = { args: { type: "md", description: "Description" } };
+export const Large: Story = { args: { type: "lg", leadingIcon: "info" } };
 export const WithoutFooter: Story = { args: { footer: false } };
+export const Bare: Story = {
+  args: { header: false, footer: false, buttonPrimary: false, buttonSecondary: false },
+};

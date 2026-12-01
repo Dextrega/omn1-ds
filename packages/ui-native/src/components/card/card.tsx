@@ -32,9 +32,11 @@ export interface CardProps {
   /** Makes the whole card pressable. */
   onPress?: () => void;
   header?: boolean;
-  leadingIcon?: IconName;
+  /** Figma: LeadingIcon (select, default false: not rendered). */
+  leadingIcon?: IconName | false;
   title?: string;
-  bottomLabel?: string;
+  /** Figma: BottomLabel (string, default false: not rendered). */
+  bottomLabel?: string | false;
   badge?: ReactNode;
   headerActions?: ReactNode;
   expandable?: boolean;
@@ -43,7 +45,8 @@ export interface CardProps {
   collapseLabel?: string;
   closeLabel?: string;
   footer?: boolean;
-  footerStart?: ReactNode;
+  /** Figma: AvatarFooter. */
+  avatarFooter?: ReactNode;
   hint?: string;
   footerActions?: ReactNode;
   className?: string;
@@ -60,9 +63,9 @@ export function Card({
   disabled = false,
   onPress,
   header = true,
-  leadingIcon,
+  leadingIcon = false,
   title,
-  bottomLabel,
+  bottomLabel = false,
   badge,
   headerActions,
   expandable = true,
@@ -71,7 +74,7 @@ export function Card({
   collapseLabel = "Collapse",
   closeLabel = "Close",
   footer = false,
-  footerStart,
+  avatarFooter,
   hint,
   footerActions,
   className,
@@ -84,12 +87,14 @@ export function Card({
     onOpenedChange?.(!isOpened);
   };
   const tone = cardTone(appearance, selected, disabled);
+  // Figma Solid / Selected draws the header buttons on the inverse (white) tones.
+  const buttonVariant = appearance === "solid" && selected && !disabled ? "inverse" : "neutral";
   const state: CardState = disabled
     ? "disabled"
     : readOnly || !onPress
       ? "readOnly"
       : "interactive";
-  const hasFooter = footer || footerStart || hint || footerActions;
+  const hasFooter = footer || avatarFooter || hint || footerActions;
 
   const body = (
     <>
@@ -119,7 +124,7 @@ export function Card({
           {expandable && (
             <ButtonIcon
               size="sm"
-              variant="neutral"
+              variant={buttonVariant}
               appearance="ghost"
               icon={isOpened ? "chevron-up" : "chevron-down"}
               accessibilityLabel={isOpened ? collapseLabel : expandLabel}
@@ -131,7 +136,7 @@ export function Card({
           {onClose && (
             <ButtonIcon
               size="sm"
-              variant="neutral"
+              variant={buttonVariant}
               appearance="ghost"
               icon="x"
               accessibilityLabel={closeLabel}
@@ -145,7 +150,7 @@ export function Card({
       {hasFooter && (
         <View className={cn(cardFooter, tone.rule)}>
           <View className="flex-1 flex-row items-center gap-very-subtle">
-            {footerStart}
+            {avatarFooter}
             {hint && (
               <Text
                 numberOfLines={1}

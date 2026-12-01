@@ -1810,10 +1810,11 @@ describe("v1.8.0 overlays and Card", () => {
       <Modal
         open
         onClose={onClose}
-        onPrimary={onPrimary}
+        header
+        footer
         title="Title"
-        primaryLabel="Save"
-        secondaryLabel="Cancel"
+        buttonPrimary={{ label: "Save", onClick: onPrimary }}
+        buttonSecondary={{ label: "Cancel" }}
       >
         Body
       </Modal>,
@@ -1836,7 +1837,7 @@ describe("v1.8.0 overlays and Card", () => {
     const onClose = vi.fn();
     const onBack = vi.fn();
     wrap(
-      <Drawer open size="lg" onClose={onClose} onBack={onBack} title="Title">
+      <Drawer open type="lg" onClose={onClose} header buttonBack onBack={onBack} title="Title">
         Body
       </Drawer>,
     );
@@ -1850,5 +1851,114 @@ describe("v1.8.0 overlays and Card", () => {
     expect(onBack).toHaveBeenCalled();
     await userEvent.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("v1.9.0 Pagination, Card, Modal and Drawer props", () => {
+  const wrap = (ui: React.ReactElement) =>
+    render(<IconProvider icons={allIcons}>{ui}</IconProvider>);
+
+  it("Pagination widths, align, Counter and Controller", () => {
+    const { rerender } = wrap(<Pagination amount={3} />);
+    const nav = () => screen.getByRole("navigation");
+    expect(nav().className).toContain("w-x70");
+    expect(nav().className).toContain("mr-auto");
+    expect(screen.queryByText("of 30")).toBeNull();
+    rerender(
+      <IconProvider icons={allIcons}>
+        <Pagination variant="numbers" align="right" counter="of 30" amount={3} />
+      </IconProvider>,
+    );
+    expect(nav().className).toContain("w-fit");
+    expect(nav().className).toContain("ml-auto");
+    expect(screen.getByText("of 30")).toBeInTheDocument();
+    rerender(
+      <IconProvider icons={allIcons}>
+        <Pagination variant="lines" controller={false} counter="hidden" amount={3} />
+      </IconProvider>,
+    );
+    expect(screen.queryByText("hidden")).toBeNull();
+    expect(screen.queryByLabelText("Page 1")).toBeNull();
+  });
+
+  it("Pagination visualization only affects the pages variant", () => {
+    wrap(<Pagination amount={3} visualization={false} />);
+    expect(screen.queryByLabelText("Page 1")).toBeNull();
+  });
+
+  it("Card renders no LeadingIcon or BottomLabel by default and exposes avatarFooter", () => {
+    wrap(<Card title="T" avatarFooter={<span>AV</span>} hint="H" />);
+    expect(screen.getByText("AV")).toBeInTheDocument();
+    expect(screen.queryByText("BottomLabel")).toBeNull();
+  });
+
+  it("Modal hides Header and Footer by default and keeps `size` as an alias", () => {
+    wrap(
+      <Modal open onClose={() => {}} title="Hidden title" buttonPrimary={{ label: "Go" }}>
+        Body
+      </Modal>,
+    );
+    expect(screen.queryByText("Hidden title")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Go" })).toBeNull();
+    expect(screen.getByRole("dialog").className).toContain("w-x35");
+  });
+
+  it("Modal type select and footer buttons from objects", async () => {
+    const onClose = vi.fn();
+    wrap(
+      <Modal
+        open
+        type="lg"
+        onClose={onClose}
+        footer
+        buttonSecondary={{ label: "Cancel" }}
+        buttonPrimary={{ label: "Go", disabled: true }}
+      >
+        Body
+      </Modal>,
+    );
+    expect(screen.getByRole("dialog").className).toContain("w-x80");
+    expect(screen.getByRole("button", { name: "Go" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("Drawer renders every setObject prop only when given", async () => {
+    const onExtra = vi.fn();
+    wrap(
+      <Drawer
+        open
+        onClose={() => {}}
+        type="md"
+        header
+        title="Title"
+        badge={{ label: "New" }}
+        buttonExtra={{ icon: "x", "aria-label": "Extra", onClick: onExtra }}
+        buttonClosable
+        tabs={<span>TabsRow</span>}
+        loader
+        footer
+        buttonPrimary={{ label: "Save" }}
+      >
+        Body
+      </Drawer>,
+    );
+    expect(screen.getByText("New")).toBeInTheDocument();
+    expect(screen.getByText("TabsRow")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Extra" }));
+    expect(onExtra).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+  });
+
+  it("Drawer is bare by default", () => {
+    wrap(
+      <Drawer open onClose={() => {}} title="Nope" buttonPrimary={{ label: "Nope" }}>
+        Body
+      </Drawer>,
+    );
+    expect(screen.queryByText("Nope")).toBeNull();
+    expect(screen.queryByRole("progressbar")).toBeNull();
   });
 });

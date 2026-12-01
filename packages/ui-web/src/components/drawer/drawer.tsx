@@ -5,7 +5,16 @@ import { createPortal } from "react-dom";
 import { cn } from "../../lib/cn";
 import { useDialog } from "../../lib/use-dialog";
 import { ButtonCTA } from "../button-cta/button-cta";
+import {
+  splitButton,
+  type OverlayBadge,
+  type OverlayButton,
+  type OverlayIconButton,
+  type OverlaySelect,
+} from "../../lib/slot-objects";
+import { Badge } from "../badge/badge";
 import { ButtonIcon } from "../button-icon/button-icon";
+import { ButtonSelect } from "../button-select/button-select";
 
 /**
  * Figma: Drawer (component set 2609:1556, web only) — Size SM (280) / MD (560) / LG (960), full height, docked to the
@@ -19,8 +28,12 @@ import { ButtonIcon } from "../button-icon/button-icon";
  * `Surface/Primary/Medium`); Footer (min h 64, padX Medium, padY Subtle, gap VerySubtle) with a MD Neutral Outlined
  * ButtonCTA (secondary) and a MD Neutral Solid ButtonCTA (primary) on the right, plus a MD Neutral Ghost ButtonCTA on the
  * left on MD / LG.
+ * v1.9.0 (requested; Figma still reads Size / booleans): `type` (select sm · md · lg; `size` stays as a deprecated alias);
+ * `header` / `footer` default false; `buttonBack`, `buttonClosable` booleans (default false); `leadingIcon` (select),
+ * `title` and `description` (strings) default false; `badge`, `buttonExtra`, `buttonSelect`, `buttonPrimary`,
+ * `buttonSecondary`, `tabs` and `loader` are `setObject` props (default false = not rendered).
  * Provisional: Figma sets the Title in the Display font (IBM Plex Sans), which is not in the token pipeline, so
- * `font-sans` (Barlow) is used; the `tabs`, `badge`, `headerActions` and `loader` content is passed in by the caller;
+ * `font-sans` (Barlow) is used; the `tabs` content is passed in by the caller;
  * dialog behaviour (portal, Escape / overlay click, focus trap, scroll lock) is code-only.
  */
 export const drawerSize = cva("", {
@@ -28,71 +41,93 @@ export const drawerSize = cva("", {
   defaultVariants: { size: "sm" },
 });
 
+export type DrawerLoader = { active?: 1 | 2 | 3 };
+
 export interface DrawerProps {
   open: boolean;
   onClose: () => void;
+  /** Figma: Size (select). Default `sm`. */
+  type?: "sm" | "md" | "lg";
+  /** @deprecated Use `type`. */
   size?: "sm" | "md" | "lg";
-  /** Figma: Header (boolean, default true). */
+  /** Figma: Header (boolean, default false). */
   header?: boolean;
-  /** Figma: ButtonBack — shown when given. */
+  /** Figma: ButtonBack (boolean, default false); `onBack` is its handler. */
+  buttonBack?: boolean;
   onBack?: () => void;
   backLabel?: string;
-  leadingIcon?: IconName;
-  title?: ReactNode;
-  /** Figma: Badge. */
-  badge?: ReactNode;
-  description?: ReactNode;
-  /** Figma: ButtonExtra / ButtonSelect — trailing header content. */
-  headerActions?: ReactNode;
-  /** Figma: ButtonClosable (boolean, default true). */
-  closable?: boolean;
+  /** Figma: LeadingIcon (select, default false). */
+  leadingIcon?: IconName | false;
+  /** Figma: Title (string, default false). */
+  title?: ReactNode | false;
+  /** Figma: Description (string, default false). */
+  description?: ReactNode | false;
+  /** Figma: Badge (setObject, default false). */
+  badge?: OverlayBadge | false;
+  /** Figma: ButtonExtra (setObject, default false). */
+  buttonExtra?: OverlayIconButton | false;
+  /** Figma: ButtonSelect (setObject, default false). */
+  buttonSelect?: OverlaySelect | false;
+  /** Figma: ButtonClosable in the Header (boolean, default false). */
+  buttonClosable?: boolean;
   closeLabel?: string;
-  /** Figma: Tabs row below the Header. */
-  tabs?: ReactNode;
-  /** Figma: LoaderLine under the Slot. */
-  loader?: boolean;
-  /** Figma: Footer (default true). */
+  /** Figma: Tabs row below the Header (setObject, default false). */
+  tabs?: ReactNode | false;
+  /** Figma: LoaderLine under the Slot (setObject, default false); `true` fills the first cell. */
+  loader?: DrawerLoader | boolean;
+  /** Figma: Footer (boolean, default false). */
   footer?: boolean;
   /** Figma: footer ButtonClosable (MD / LG only) text. */
   closeButtonLabel?: ReactNode;
-  secondaryLabel?: ReactNode;
-  onSecondary?: () => void;
-  primaryLabel?: ReactNode;
-  onPrimary?: () => void;
+  /** Figma: ButtonSecondary (setObject, default false). `onClick` defaults to `onClose`. */
+  buttonSecondary?: OverlayButton | false;
+  /** Figma: ButtonPrimary (setObject, default false). */
+  buttonPrimary?: OverlayButton | false;
   closeOnOverlayClick?: boolean;
   className?: string;
   /** Figma: `<> Slot`. */
   children?: ReactNode;
 }
 
+const DrawerBadge = ({ label, ...rest }: OverlayBadge) => (
+  <Badge size="md" {...rest}>
+    {label}
+  </Badge>
+);
+
 export function Drawer({
   open,
   onClose,
-  size = "sm",
-  header = true,
+  type,
+  size,
+  header = false,
+  buttonBack = false,
   onBack,
   backLabel = "Back",
-  leadingIcon,
-  title,
-  badge,
-  description,
-  headerActions,
-  closable = true,
+  leadingIcon = false,
+  title = false,
+  description = false,
+  badge = false,
+  buttonExtra = false,
+  buttonSelect = false,
+  buttonClosable = false,
   closeLabel = "Close",
-  tabs,
+  tabs = false,
   loader = false,
-  footer = true,
+  footer = false,
   closeButtonLabel = "Close",
-  secondaryLabel = "Cancel",
-  onSecondary,
-  primaryLabel = "Save",
-  onPrimary,
+  buttonSecondary = false,
+  buttonPrimary = false,
   closeOnOverlayClick = true,
   className,
   children,
 }: DrawerProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const resolved = type ?? size ?? "sm";
+  const secondary = buttonSecondary ? splitButton(buttonSecondary) : null;
+  const primary = buttonPrimary ? splitButton(buttonPrimary) : null;
+  const loaderActive = loader === true ? 1 : loader ? (loader.active ?? 1) : 0;
   useDialog(open, panelRef, onClose);
   if (!open || typeof document === "undefined") return null;
 
@@ -115,7 +150,7 @@ export function Drawer({
         tabIndex={-1}
         className={cn(
           "flex h-full max-w-full flex-col overflow-clip bg-surface-neutral-very-subtle font-sans outline-none",
-          drawerSize({ size }),
+          drawerSize({ size: resolved }),
           className,
         )}
       >
@@ -124,7 +159,7 @@ export function Drawer({
             data-slot="drawer-header"
             className="flex min-h-x8 shrink-0 items-center gap-very-subtle px-medium py-very-subtle"
           >
-            {onBack && (
+            {buttonBack && (
               <ButtonIcon
                 size="sm"
                 variant="neutral"
@@ -151,7 +186,7 @@ export function Drawer({
                     {title}
                   </p>
                 )}
-                {badge}
+                {badge && <DrawerBadge {...badge} />}
               </div>
               {description && (
                 <p className="w-full truncate text-overline text-alpha-inverse-very-strong">
@@ -159,8 +194,13 @@ export function Drawer({
                 </p>
               )}
             </div>
-            {headerActions}
-            {closable && (
+            {buttonExtra && (
+              <ButtonIcon size="sm" variant="neutral" appearance="ghost" {...buttonExtra} />
+            )}
+            {buttonSelect && (
+              <ButtonSelect size="sm" variant="neutral" appearance="ghost" {...buttonSelect} />
+            )}
+            {buttonClosable && (
               <ButtonIcon
                 size="sm"
                 variant="neutral"
@@ -183,16 +223,22 @@ export function Drawer({
         >
           {children}
         </div>
-        {loader && (
+        {loaderActive > 0 && (
           <div
             data-slot="drawer-loader"
             role="progressbar"
             aria-busy="true"
             className="flex h-x0-5 min-h-x0-5 shrink-0 items-center overflow-clip bg-alpha-inverse-very-subtle"
           >
-            <span className="h-full min-w-px flex-1 bg-surface-primary-medium" />
-            <span className="h-full min-w-px flex-1" />
-            <span className="h-full min-w-px flex-1" />
+            {[1, 2, 3].map((cell) => (
+              <span
+                key={cell}
+                className={cn(
+                  "h-full min-w-px flex-1",
+                  cell === loaderActive && "bg-surface-primary-medium",
+                )}
+              />
+            ))}
           </div>
         )}
         {footer && (
@@ -200,23 +246,28 @@ export function Drawer({
             data-slot="drawer-footer"
             className="flex min-h-x8 shrink-0 items-center gap-very-subtle px-medium py-subtle"
           >
-            {size !== "sm" && (
+            {resolved !== "sm" && (
               <ButtonCTA size="md" variant="neutral" appearance="ghost" onClick={onClose}>
                 {closeButtonLabel}
               </ButtonCTA>
             )}
             <div className="flex min-w-0 flex-1 items-center justify-end gap-very-subtle">
-              <ButtonCTA
-                size="md"
-                variant="neutral"
-                appearance="outlined"
-                onClick={onSecondary ?? onClose}
-              >
-                {secondaryLabel}
-              </ButtonCTA>
-              <ButtonCTA size="md" variant="neutral" appearance="solid" onClick={onPrimary}>
-                {primaryLabel}
-              </ButtonCTA>
+              {secondary && (
+                <ButtonCTA
+                  size="md"
+                  variant="neutral"
+                  appearance="outlined"
+                  {...secondary.rest}
+                  onClick={secondary.rest.onClick ?? onClose}
+                >
+                  {secondary.label}
+                </ButtonCTA>
+              )}
+              {primary && (
+                <ButtonCTA size="md" variant="neutral" appearance="solid" {...primary.rest}>
+                  {primary.label}
+                </ButtonCTA>
+              )}
             </div>
           </div>
         )}

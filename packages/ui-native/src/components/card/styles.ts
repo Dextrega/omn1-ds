@@ -53,7 +53,7 @@ export const cardTone = (appearance: CardAppearance, selected: boolean, disabled
       title: "text-surface-on-primary-very-strong",
       label: "text-alpha-neutral-strong",
       hint: "text-alpha-neutral-strong",
-      rule: "border-alpha-inverse-subtle",
+      rule: "border-alpha-neutral-subtle",
       icon: "text-surface-on-primary-very-strong",
     };
   if (selected)
