@@ -5,7 +5,7 @@ const meta: Meta<typeof Card> = {
   title: "Containment/Card",
   component: Card,
   tags: ["autodocs"],
-  args: { title: "Title", bottomLabel: "BottomLabel", leadingIcon: "maximize" },
+  args: { title: "Title" },
   decorators: [
     (Story) => (
       <div className="w-x40">
@@ -17,7 +17,7 @@ const meta: Meta<typeof Card> = {
     docs: {
       description: {
         component:
-          "Figma: **Card** (6:10456, 312 wide) — Appearance Outlined / Solid × Selection × Opened × State × Read only. Selection is `selected` (`aria-pressed`), Opened shows the Slot (the chevron toggles it), Hovered / Pressed are CSS, Disabled and Read only are props. Content is slot-based: `badge`, `headerActions`, `footerStart`, `hint`, `footerActions`.",
+          "Figma: **Card** (6:10456, 312 wide) — Appearance Outlined / Solid × Selection × Opened × State × Read only. Selection is `selected` (`aria-pressed`), Opened shows the Slot (the chevron toggles it), Hovered / Pressed are CSS, Disabled and Read only are props. Content is slot-based: `badge`, `headerActions`, `avatarFooter`, `hint`, `footerActions`.",
       },
     },
   },
@@ -31,9 +31,26 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+export const WithIconAndLabel: Story = {
+  args: { leadingIcon: "maximize", bottomLabel: "BottomLabel" },
+};
 export const Selected: Story = { args: { selected: true } };
 export const Solid: Story = { args: { appearance: "solid" } };
-export const SolidSelected: Story = { args: { appearance: "solid", selected: true } };
+export const SolidSelected: Story = {
+  args: {
+    appearance: "solid",
+    selected: true,
+    leadingIcon: "maximize",
+    bottomLabel: "BottomLabel",
+    hint: "Hint",
+    avatarFooter: <Avatar size="sm" />,
+    footerActions: (
+      <ButtonCTA size="sm" variant="inverse" appearance="solid">
+        Button
+      </ButtonCTA>
+    ),
+  },
+};
 export const Closed: Story = { args: { defaultOpened: false } };
 export const ReadOnly: Story = { args: { readOnly: true } };
 export const Disabled: Story = { args: { disabled: true } };
@@ -44,7 +61,7 @@ export const WithFooter: Story = {
         Badge
       </Badge>
     ),
-    footerStart: <Avatar size="sm" />,
+    avatarFooter: <Avatar size="sm" />,
     hint: "Hint",
     footerActions: (
       <ButtonCTA size="sm" variant="primary" appearance="solid">

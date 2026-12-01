@@ -20,12 +20,25 @@ export const paginationDotTone = (active: boolean) =>
     : "w-x0-75 bg-alpha-inverse-very-subtle hover:bg-alpha-inverse-subtle";
 
 export type PaginationVariant = "pages" | "lines" | "numbers";
+export type PaginationAlign = "left" | "center" | "right";
+
+/** Figma: `pages` is 560 wide by default (System/x70); `lines` and `numbers` wrap their content. */
+export const paginationWidth = (variant: PaginationVariant) =>
+  variant === "pages" ? "w-x70 max-w-full" : "w-fit max-w-full";
+
+/** Aligns the whole Pagination inside its parent (left / center / right). */
+export const paginationAlign = (align: PaginationAlign) =>
+  align === "center" ? "mx-auto" : align === "right" ? "ml-auto" : "mr-auto";
 
 /**
  * Figma: Pagination (component set 2320:1211) — Variant Pages | Lines | Numbers.
  *
  * Verified: previous/next are ButtonIcon SM Neutral Ghost (chevron-left / chevron-right); `lines` renders dots
  * (6×6, active 20×6 pill, Surface/Primary/Medium); `numbers` renders "page / amount" in Caption.
+ * v1.9.0 (requested, not yet visible in the Figma node read): `pages` is 560 wide, `lines` / `numbers` wrap; `align`
+ * positions the Pagination in its parent; Visualization and Counter live in the `Controller` container (boolean, width
+ * 100% between the buttons, content aligned left); `counter` is a string rendered only when given (default false);
+ * `visualization` (boolean) exists on `pages` only — `lines` and `numbers` always draw theirs.
  * Provisional: the `pages` item chrome reuses ButtonIcon-like SM sizing with aria-current/aria-pressed for the active
  * page; the 2–12 amount range, controlled/uncontrolled API and `aria-label`s are code-side additions.
  */
@@ -35,6 +48,14 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "onCh
   amount?: number;
   /** Figma: Navigation (boolean) — the previous / next buttons. Default true. */
   navigation?: boolean;
+  /** Alignment of the Pagination inside its parent. Default `left`. */
+  align?: PaginationAlign;
+  /** Figma: Controller (boolean) — the container that holds Visualization and Counter. Default true. */
+  controller?: boolean;
+  /** Figma: Visualization (boolean, `pages` only; `lines` and `numbers` always show theirs). Default true. */
+  visualization?: boolean;
+  /** Figma: Counter (string). Rendered only when a value is given (default false). */
+  counter?: string | false;
   /** Controlled 1-based page. */
   page?: number;
   defaultPage?: number;
@@ -58,6 +79,10 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     variant = "pages",
     amount = 5,
     navigation = true,
+    align = "left",
+    controller = true,
+    visualization = true,
+    counter = false,
     page,
     defaultPage = 1,
     onPageChange,
@@ -82,7 +107,12 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     <nav
       ref={ref}
       aria-label="Pagination"
-      className={cn("inline-flex items-center gap-subtle", className)}
+      className={cn(
+        "flex items-center gap-subtle",
+        paginationWidth(variant),
+        paginationAlign(align),
+        className,
+      )}
       {...rest}
     >
       {navigation && (
@@ -96,48 +126,58 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
           onClick={() => go(current - 1)}
         />
       )}
-      {variant === "pages" && (
-        <ul className="m-0 flex list-none items-center gap-extra-subtle p-0">
-          {pages.map((n) => (
-            <li key={n}>
-              <button
-                type="button"
-                aria-label={`Page ${n}`}
-                aria-current={n === current ? "page" : undefined}
-                className={itemClass(n === current)}
-                onClick={() => go(n)}
-              >
-                {n}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {variant === "lines" && (
-        <ul className="m-0 flex list-none items-center gap-very-subtle p-0">
-          {pages.map((n) => (
-            <li key={n} className="flex">
-              <button
-                type="button"
-                aria-label={`Page ${n}`}
-                aria-current={n === current ? "page" : undefined}
-                className={cn(
-                  "h-x0-75 rounded-corner-full transition-all duration-100 ease-out",
-                  paginationDotTone(n === current),
-                )}
-                onClick={() => go(n)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-      {variant === "numbers" && (
-        <span
-          aria-live="polite"
-          className="min-w-x6 text-center text-caption text-surface-on-neutral-strong"
+      {controller && (
+        <div
+          data-slot="pagination-controller"
+          className="flex min-w-0 flex-1 items-center justify-start gap-subtle"
         >
-          {current} / {total}
-        </span>
+          {variant === "pages" && visualization && (
+            <ul className="m-0 flex list-none items-center gap-extra-subtle p-0">
+              {pages.map((n) => (
+                <li key={n}>
+                  <button
+                    type="button"
+                    aria-label={`Page ${n}`}
+                    aria-current={n === current ? "page" : undefined}
+                    className={itemClass(n === current)}
+                    onClick={() => go(n)}
+                  >
+                    {n}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {variant === "lines" && (
+            <ul className="m-0 flex list-none items-center gap-very-subtle p-0">
+              {pages.map((n) => (
+                <li key={n} className="flex">
+                  <button
+                    type="button"
+                    aria-label={`Page ${n}`}
+                    aria-current={n === current ? "page" : undefined}
+                    className={cn(
+                      "h-x0-75 rounded-corner-full transition-all duration-100 ease-out",
+                      paginationDotTone(n === current),
+                    )}
+                    onClick={() => go(n)}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+          {variant === "numbers" && (
+            <span
+              aria-live="polite"
+              className="min-w-x6 text-center text-caption text-surface-on-neutral-strong"
+            >
+              {current} / {total}
+            </span>
+          )}
+          {counter && (
+            <span className="truncate text-caption text-alpha-inverse-strong">{counter}</span>
+          )}
+        </div>
       )}
       {navigation && (
         <ButtonIcon

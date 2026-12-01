@@ -78,6 +78,9 @@ import {
 import {
   clampPaginationAmount,
   clampPaginationPage,
+  paginationAlign,
+  paginationController,
+  paginationCounter,
   paginationDot,
   paginationItem,
   paginationItemLabel,
@@ -85,6 +88,7 @@ import {
   paginationNumbers,
   paginationPages,
   paginationRoot,
+  paginationWidth,
 } from "../src/components/pagination/styles";
 import {
   appHeaderContent,
@@ -471,6 +475,9 @@ function allClasses(): string[] {
   for (const loading of [true, false])
     for (const disabled of [true, false]) add(searchInputText(loading, disabled));
   for (const c of [paginationRoot, paginationPages, paginationLines, paginationNumbers]) add(c);
+  for (const c of [paginationController, paginationCounter]) add(c);
+  for (const v of ["pages", "lines", "numbers"] as const) add(paginationWidth(v));
+  for (const a of ["left", "center", "right"] as const) add(paginationAlign(a));
   for (const a of [true, false])
     for (const c of [paginationItem(a), paginationItemLabel(a), paginationDot(a)]) add(c);
   for (const state of [

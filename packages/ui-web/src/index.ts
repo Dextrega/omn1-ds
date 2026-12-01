@@ -62,3 +62,9 @@ export * from "./components/calendar";
 export * from "./components/date-picker";
 export * from "./components/date-input";
 export * from "./components/side-menu";
+export type {
+  OverlayBadge,
+  OverlayButton,
+  OverlayIconButton,
+  OverlaySelect,
+} from "./lib/slot-objects";

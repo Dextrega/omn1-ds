@@ -23,7 +23,11 @@ import { ButtonIcon } from "../button-icon/button-icon";
  * State mapping: Selection → `selected` (`aria-pressed`) · Hovered → hover: · Pressed → active: · Disabled → `disabled` ·
  * Read only → `readOnly` (Enabled look, no hover / press feedback, no pointer cursor) · Opened → `opened` (the Slot shows).
  *
- * Provisional: the content API is slot-based (`headerActions`, `footerStart`, `footerActions`, `badge`) instead of one
+ * v1.9.0 — Solid / Selected re-read from the sample 54880:10691: Title `Surface/OnPrimary/VeryStrong`, BottomLabel and Hint
+ * `Opacity/Inverse/Strong` and the footer rule `Opacity/Inverse/Subtle`, all resolved on the white alphas
+ * (`alpha-neutral-*`) because the card is drawn in the inverse mode; the header ButtonIcons use the `inverse` variant.
+ * The ButtonLink / ButtonCTA (Inverse Solid) / ChipsSelect passed through the slots are the caller's to pick.
+ * Provisional: the content API is slot-based (`headerActions`, `avatarFooter`, `footerActions`, `badge`) instead of one
  * boolean per Figma child; Figma Hovered Outlined has the same fill as Enabled (no visible hover) and is followed as
  * drawn; the Pressed 2px / 4px strokes are drawn as rings; the Disabled Solid Off fill follows Surface/Neutral/VerySubtle.
  */
@@ -141,7 +145,7 @@ const cardTone = (
       title: "text-surface-on-primary-very-strong",
       label: "text-alpha-neutral-strong",
       hint: "text-alpha-neutral-strong",
-      rule: "border-alpha-inverse-subtle",
+      rule: "border-alpha-neutral-subtle",
       icon: "text-surface-on-primary-very-strong",
     };
   if (selected)
@@ -178,11 +182,13 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" 
   /** Figma: Header (boolean). */
   header?: boolean;
   /** Figma: LeadingIcon. */
-  leadingIcon?: IconName;
+  /** Figma: LeadingIcon (select, default false: not rendered). */
+  leadingIcon?: IconName | false;
   /** Figma: Title. */
   title?: ReactNode;
   /** Figma: BottomLabel. */
-  bottomLabel?: ReactNode;
+  /** Figma: BottomLabel (string, default false: not rendered). */
+  bottomLabel?: ReactNode | false;
   /** Figma: Badge. */
   badge?: ReactNode;
   /** Figma: ButtonLinkTop / ButtonExtra / ButtonSelect / ChipsSelect — trailing header content. */
@@ -197,7 +203,7 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" 
   /** Figma: Footer (boolean, default false). */
   footer?: boolean;
   /** Figma: AvatarFooter. */
-  footerStart?: ReactNode;
+  avatarFooter?: ReactNode;
   /** Figma: Hint. */
   hint?: ReactNode;
   /** Figma: ButtonLinkFooter / ButtonFooter. */
@@ -216,9 +222,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     readOnly = false,
     disabled = false,
     header = true,
-    leadingIcon,
+    leadingIcon = false,
     title,
-    bottomLabel,
+    bottomLabel = false,
     badge,
     headerActions,
     expandable = true,
@@ -227,7 +233,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     collapseLabel = "Collapse",
     closeLabel = "Close",
     footer = false,
-    footerStart,
+    avatarFooter,
     hint,
     footerActions,
     className,
@@ -243,8 +249,10 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     onOpenedChange?.(!isOpened);
   };
   const tone = cardTone(appearance, selected, disabled);
+  // Figma Solid / Selected draws the header buttons on the inverse (white) tones.
+  const buttonVariant = appearance === "solid" && selected && !disabled ? "inverse" : "neutral";
   const state = disabled ? "disabled" : readOnly ? "readOnly" : "interactive";
-  const hasFooter = footer || footerStart || hint || footerActions;
+  const hasFooter = footer || avatarFooter || hint || footerActions;
 
   return (
     <div
@@ -279,7 +287,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
           {expandable && (
             <ButtonIcon
               size="sm"
-              variant="neutral"
+              variant={buttonVariant}
               appearance="ghost"
               icon={isOpened ? "chevron-up" : "chevron-down"}
               aria-label={isOpened ? collapseLabel : expandLabel}
@@ -294,7 +302,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
           {onClose && (
             <ButtonIcon
               size="sm"
-              variant="neutral"
+              variant={buttonVariant}
               appearance="ghost"
               icon="x"
               aria-label={closeLabel}
@@ -324,7 +332,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
           )}
         >
           <div className="flex min-w-0 flex-1 items-center gap-very-subtle">
-            {footerStart}
+            {avatarFooter}
             {hint && (
               <p className={cn("min-w-0 flex-1 truncate text-caption font-medium", tone.hint)}>
                 {hint}

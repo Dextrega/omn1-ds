@@ -9,6 +9,17 @@ export const clampPaginationPage = (page: number, amount: number) =>
   Math.min(amount, Math.max(1, Math.round(Number.isFinite(page) ? page : 1)));
 
 export type PaginationVariant = "pages" | "lines" | "numbers";
+export type PaginationAlign = "left" | "center" | "right";
+
+/** Figma: `pages` is 560 wide by default (System/x70); `lines` and `numbers` wrap their content. */
+export const paginationWidth = (variant: PaginationVariant) =>
+  variant === "pages" ? "w-x70 max-w-full" : "self-auto";
+
+export const paginationAlign = (align: PaginationAlign) =>
+  align === "center" ? "self-center" : align === "right" ? "self-end" : "self-start";
+
+export const paginationController = "min-w-0 flex-1 flex-row items-center justify-start gap-subtle";
+export const paginationCounter = "text-caption text-alpha-inverse-strong";
 
 export const paginationRoot = "flex-row items-center gap-subtle";
 export const paginationPages = "flex-row items-center gap-extra-subtle";

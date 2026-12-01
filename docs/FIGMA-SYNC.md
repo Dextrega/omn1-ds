@@ -221,6 +221,14 @@ See [FINDINGS.md](./FINDINGS.md) — code reproduces Figma until design decides 
 - Open question for design: the **Display** font (IBM Plex Sans) used by the Drawer title has no token; code uses `font-sans`.
 - **Provisional:** see the v1.8.0 CHANGELOG entry.
 
+### v1.9.0 (2026-12-01)
+
+- **Pagination**: `pages` 560 wide, `lines` / `numbers` wrap, `align`, `Controller` container (Visualization + Counter), `counter` string. From the request; node `2320:1211` still shows the old structure (no Controller / Counter / align), so these are provisional.
+- **Card** `footerStart` → `avatarFooter`; Solid / Selected re-read from `54880:10691` (rule on the white alphas, inverse header buttons); `leadingIcon` / `bottomLabel` default false.
+- **Modal** / **Drawer**: `type` select (Figma still names it `Size`), booleans and strings default false, `setObject` buttons. Figma read of `2068:10076` / `2609:1556` matches the prop list except those defaults, which come from the request.
+- Open question for design: publish the Pagination Controller / Counter / align and the Modal / Drawer `type` rename in Figma so the next read can verify them.
+- **Provisional:** see the v1.9.0 CHANGELOG entry.
+
 ### API notes
 
 The prop `variation` is now `variant`, following Figma's _Variant_. `TextInput.helper` is the boolean for the Figma _Helper_
